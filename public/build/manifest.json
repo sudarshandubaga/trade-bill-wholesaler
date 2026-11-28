@@ -46,7 +46,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-NOcNUVur.js",
+    "file": "assets/app-DpqNlkzq.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -211,7 +211,7 @@
     ]
   },
   "resources/js/components/Dashboard.jsx": {
-    "file": "assets/Dashboard-BiGSdtVf.js",
+    "file": "assets/Dashboard-DLSiOOzS.js",
     "name": "Dashboard",
     "src": "resources/js/components/Dashboard.jsx",
     "isDynamicEntry": true,
@@ -336,7 +336,7 @@
     ]
   },
   "resources/js/components/ReportsHub.jsx": {
-    "file": "assets/ReportsHub-eIrJnZIU.js",
+    "file": "assets/ReportsHub-dWZBtZkc.js",
     "name": "ReportsHub",
     "src": "resources/js/components/ReportsHub.jsx",
     "isDynamicEntry": true,

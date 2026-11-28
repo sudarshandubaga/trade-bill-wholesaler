@@ -60,19 +60,12 @@ export default function Dashboard({
 
           <div className="space-y-2.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/60 text-amber-300 text-xs font-semibold backdrop-blur-xs">
-              <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-              <span>Book Agency & Wholesale Educational Distribution</span>
-              <span className="w-1 h-1 rounded-full bg-amber-400"></span>
-              <span className="font-mono text-[11px] text-slate-300">{tenant?.domain_name || 'agency'}</span>
+              <span>{tenant?.domain_name || 'agency'}</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
               {storeName}
             </h1>
-
-            <p className="text-slate-400 text-xs sm:text-sm font-medium max-w-2xl leading-relaxed">
-              Wholesale textbook distribution, school & institution supply lots, publisher consignment receipts, buyer party ledgers, and zero-tax book invoice billing.
-            </p>
           </div>
 
           {/* Quick Launch Buttons */}
@@ -83,14 +76,14 @@ export default function Dashboard({
               title="Launch POS Wholesale Counter Billing (F1)"
             >
               <Receipt className="w-4 h-4 text-slate-950 stroke-[2.5]" />
-              <span>POS Book Billing (F1)</span>
+              <span>POS Billing (F1)</span>
               <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
             </button>
 
             <button
               onClick={() => onNavigate('credit_note_entry')}
               className="flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-rose-300 border border-slate-700 text-xs font-bold transition-all cursor-pointer"
-              title="Issue Credit Note for Returned Books (Alt+Shift+C)"
+              title="Issue Credit Note for Returned Item (Alt+Shift+C)"
             >
               <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
               <span>Credit Note</span>
@@ -108,16 +101,16 @@ export default function Dashboard({
             <button
               onClick={() => onNavigate('items')}
               className="flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all cursor-pointer"
-              title="Book Catalog & Titles Master (F5)"
+              title="Catalog & Titles Master (F5)"
             >
               <BookMarked className="w-3.5 h-3.5 text-amber-400" />
-              <span>Book Catalog</span>
+              <span>Catalog</span>
             </button>
 
             <button
               onClick={() => onNavigate('customers')}
               className="flex items-center gap-2 px-3.5 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all cursor-pointer"
-              title="Retail Bookstore & School Directory (F4)"
+              title="Retail Store (F4)"
             >
               <Users className="w-3.5 h-3.5 text-cyan-400" />
               <span>Parties</span>
@@ -132,18 +125,18 @@ export default function Dashboard({
 
       {/* Subscription Status Card */}
       <div className={`p-4 sm:p-5 rounded-2xl border transition-all ${isExpired
-          ? 'bg-rose-50/80 border-rose-200 shadow-xs'
-          : daysRemaining <= 30
-            ? 'bg-amber-50/80 border-amber-200 shadow-xs'
-            : 'bg-white border-slate-200/90 shadow-xs'
+        ? 'bg-rose-50/80 border-rose-200 shadow-xs'
+        : daysRemaining <= 30
+          ? 'bg-amber-50/80 border-amber-200 shadow-xs'
+          : 'bg-white border-slate-200/90 shadow-xs'
         }`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className={`p-2.5 rounded-2xl shrink-0 ${isExpired
-                ? 'bg-rose-100 text-rose-600'
-                : daysRemaining <= 30
-                  ? 'bg-amber-100 text-amber-600'
-                  : 'bg-emerald-100 text-emerald-700'
+              ? 'bg-rose-100 text-rose-600'
+              : daysRemaining <= 30
+                ? 'bg-amber-100 text-amber-600'
+                : 'bg-emerald-100 text-emerald-700'
               }`}>
               {isExpired ? (
                 <AlertTriangle className="w-5 h-5" />
@@ -154,13 +147,13 @@ export default function Dashboard({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-slate-900 text-sm">
-                  {sub?.plan || 'Wholesale Book Agency Annual License'}
+                  {sub?.plan || 'Wholesale Agency Annual License'}
                 </h3>
                 <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${isExpired
-                    ? 'bg-rose-100 text-rose-700 border border-rose-200'
-                    : daysRemaining <= 30
-                      ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                      : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                  ? 'bg-rose-100 text-rose-700 border border-rose-200'
+                  : daysRemaining <= 30
+                    ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                   }`}>
                   {sub?.status || 'Active'}
                 </span>
@@ -194,7 +187,7 @@ export default function Dashboard({
         {/* 1. Total Revenue */}
         <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Book Sales</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Sales</span>
             <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
               <span className="font-mono text-xs">{currency}</span>
             </div>
@@ -231,7 +224,7 @@ export default function Dashboard({
         {/* 3. Book Titles & Stationary */}
         <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs hover:border-slate-300 hover:shadow-sm transition-all group">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Book Titles</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Titles</span>
             <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
               <BookOpen className="w-3.5 h-3.5" />
             </div>
@@ -241,7 +234,7 @@ export default function Dashboard({
               {stats?.total_items || 0}
             </div>
             <div className="text-[10px] text-slate-500 mt-1 font-medium">
-              Registered textbook titles
+              Registered titles
             </div>
           </div>
         </div>
@@ -295,7 +288,7 @@ export default function Dashboard({
               {Number(stats?.total_stock_units || 0).toLocaleString()}
             </div>
             <div className="text-[10px] text-slate-500 mt-1 font-medium">
-              Total book copies in stock
+              Total items in stock
             </div>
           </div>
         </div>
@@ -313,7 +306,7 @@ export default function Dashboard({
           </div>
           <div>
             <div className="font-extrabold text-xs text-slate-900 group-hover:text-amber-600">POS Billing</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Quick sale invoices & book lot billing</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">Quick sale invoices & billing</div>
           </div>
         </button>
 
@@ -326,7 +319,7 @@ export default function Dashboard({
           </div>
           <div>
             <div className="font-extrabold text-xs text-slate-900 group-hover:text-rose-600">Credit Note</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Student / Retailer book returns</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">Student / Retailer item returns</div>
           </div>
         </button>
 
@@ -390,8 +383,8 @@ export default function Dashboard({
         <div className="lg:col-span-2 xl:col-span-3 bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">Recent Book Sale Invoices</h2>
-              <p className="text-xs text-slate-500">Latest wholesale trade bills issued to bookstores & schools</p>
+              <h2 className="text-base font-extrabold text-slate-900">Recent Sale Invoices</h2>
+              <p className="text-xs text-slate-500">Latest wholesale trade bills issued to customers</p>
             </div>
             <button
               onClick={() => onNavigate('reports')}
@@ -422,7 +415,7 @@ export default function Dashboard({
                         {sale.invoice_no}
                       </td>
                       <td className="py-3 px-3 text-slate-900 font-semibold">
-                        {sale.customer?.name || sale.customer_name || 'Retail Bookstore'}
+                        {sale.customer?.name || sale.customer_name || 'Retail Store'}
                         {sale.customer?.city && (
                           <span className="text-[10px] text-slate-400 font-normal ml-1">
                             ({sale.customer.city})
@@ -433,11 +426,10 @@ export default function Dashboard({
                         {sale.created_at ? formatDateDMY(sale.created_at) : 'Today'}
                       </td>
                       <td className="py-3 px-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
-                          sale.payment_method === 'Credit'
-                            ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}>
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${sale.payment_method === 'Credit'
+                          ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          }`}>
                           {sale.payment_method || 'Credit'}
                         </span>
                       </td>
@@ -484,8 +476,8 @@ export default function Dashboard({
           ) : (
             <div className="py-12 text-center text-slate-400 text-xs bg-slate-50/50 rounded-xl border border-dashed border-slate-200 space-y-2">
               <Receipt className="w-7 h-7 text-slate-300 mx-auto" />
-              <p className="font-semibold text-slate-600">No book sale invoices recorded yet</p>
-              <p className="text-[11px] text-slate-400">Click "POS Book Billing" above to start generating wholesale invoices.</p>
+              <p className="font-semibold text-slate-600">No sale invoices recorded yet</p>
+              <p className="text-[11px] text-slate-400">Click "POS Billing" above to start generating wholesale invoices.</p>
             </div>
           )}
         </div>
