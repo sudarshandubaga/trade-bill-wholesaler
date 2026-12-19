@@ -666,6 +666,7 @@ export default function InventoryManager({
                       options={itemList.map((it) => ({
                         value: it.id,
                         label: it.name,
+                        short_name: it.short_name,
                         sublabel: it.short_name ? `Code: ${it.short_name}` : '',
                         badge: `Stock: ${it.stock_quantity ?? 0}`
                       }))}
@@ -673,6 +674,7 @@ export default function InventoryManager({
                       onChange={(id) => handleAddItemLine(id)}
                       placeholder="+ Search & Add Product to Movement..."
                       searchPlaceholder="Search product by name or code..."
+                      searchMode="prefix"
                       allowClear
                       theme="light"
                     />

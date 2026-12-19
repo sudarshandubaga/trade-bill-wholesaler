@@ -120,7 +120,7 @@ export default function ItemsServices({
       const term = searchTerm.toLowerCase().trim();
       const matchSearch =
         !term ||
-        (it.short_name && it.short_name.toLowerCase().includes(term));
+        (it.short_name && it.short_name.toLowerCase().startsWith(term));
 
       const matchStatus =
         statusFilter === 'all' ||

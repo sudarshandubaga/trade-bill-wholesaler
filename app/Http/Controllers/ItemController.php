@@ -30,7 +30,7 @@ class ItemController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->query('search');
-            $query->where('short_name', 'like', "%{$search}%");
+            $query->where('short_name', 'like', "{$search}%");
         }
 
         if ($request->filled('category') && $request->query('category') !== 'All') {

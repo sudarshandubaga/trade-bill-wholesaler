@@ -591,6 +591,7 @@ export default function PurchaseManager({
                       options={itemList.map((it) => ({
                         value: it.id,
                         label: it.name,
+                        short_name: it.short_name,
                         sublabel: it.short_name ? `Code: ${it.short_name}` : '',
                         badge: `Stock: ${it.stock_quantity ?? 0}`
                       }))}
@@ -600,6 +601,7 @@ export default function PurchaseManager({
                       }}
                       placeholder="+ Search & Add Product to Bill..."
                       searchPlaceholder="Search product name or code..."
+                      searchMode="prefix"
                       theme="light"
                     />
                   </div>

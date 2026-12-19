@@ -137,7 +137,7 @@ export default function ReportsHub({
       const payMode = String(s.payment_method || '').toLowerCase();
       const totalAmt = String(s.total_amount || '');
       const itemsMatch = (s.items || []).some(
-        (it) => String(it.item_name || it.item?.name || '').toLowerCase().includes(term)
+        (it) => String(it.item_name || it.item?.name || '').toLowerCase().startsWith(term)
       );
       return (
         invNo.includes(term) ||
@@ -160,10 +160,10 @@ export default function ReportsHub({
       const brand = String(it.brand || '').toLowerCase();
       const hsn = String(it.hsn_sac || '').toLowerCase();
       return (
-        name.includes(term) ||
-        code.includes(term) ||
-        brand.includes(term) ||
-        hsn.includes(term)
+        name.startsWith(term) ||
+        code.startsWith(term) ||
+        brand.startsWith(term) ||
+        hsn.startsWith(term)
       );
     });
   }, [stockData?.items, stockSearchTerm]);
@@ -999,7 +999,7 @@ export default function ReportsHub({
         const ledgerTransactions = rawTransactions.filter((t) => {
           if (!ledgerSearchTerm.trim()) return true;
           const q = ledgerSearchTerm.toLowerCase().trim();
-          const matchSn = (t.short_names || []).some((sn) => String(sn).toLowerCase().includes(q));
+          const matchSn = (t.short_names || []).some((sn) => String(sn).toLowerCase().startsWith(q));
           const matchRef = String(t.ref || '').toLowerCase().includes(q);
           const matchPart = String(t.particulars || '').toLowerCase().includes(q);
           return matchSn || matchRef || matchPart;

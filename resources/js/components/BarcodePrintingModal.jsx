@@ -36,10 +36,13 @@ export default function BarcodePrintingModal({
 
   const currentItem = itemList.find((i) => String(i.id) === String(selectedItemId)) || preselectedItem || itemList[0];
 
+  const term = searchTerm.toLowerCase().trim();
   const filteredItems = itemList.filter(
     (i) =>
-      i.name?.toLowerCase().includes(searchTerm.toLowerCase().trim()) ||
-      i.barcode?.toLowerCase().includes(searchTerm.toLowerCase().trim())
+      !term ||
+      String(i.name || '').toLowerCase().startsWith(term) ||
+      String(i.short_name || '').toLowerCase().startsWith(term) ||
+      String(i.barcode || '').toLowerCase().startsWith(term)
   );
 
   const barcodeNumber = currentItem?.barcode || '8901001000101';

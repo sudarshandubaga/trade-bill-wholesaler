@@ -606,8 +606,8 @@ export default function POS({
     }
     return itemList.filter((it) => {
       if (it.is_active === false) return false;
-      const matchName = String(it.name || '').toLowerCase().includes(q);
-      const matchSku = String(it.short_name || it.sku || it.code || '').toLowerCase().includes(q);
+      const matchName = String(it.name || '').toLowerCase().startsWith(q);
+      const matchSku = String(it.short_name || it.sku || it.code || '').toLowerCase().startsWith(q);
       return matchName || matchSku;
     }).slice(0, 40);
   }, [itemList, popupProductSearchQuery]);

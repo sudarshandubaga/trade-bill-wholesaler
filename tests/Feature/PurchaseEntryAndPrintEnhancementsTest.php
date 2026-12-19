@@ -142,14 +142,19 @@ class PurchaseEntryAndPrintEnhancementsTest extends TestCase
             'stock_quantity' => 40,
         ]);
 
-        // Search by short_name 'MATH'
+        // Search by short_name 'MATH' (prefix match)
         $response = $this->getJson('/api/items?search=MATH');
 
         $response->assertStatus(200);
         $items = $response->json('items');
-        $mathItems = array_filter($items, fn($it) => str_contains($it['short_name'] ?? '', 'MATH'));
+        $mathItems = array_filter($items, fn($it) => str_starts_with($it['short_name'] ?? '', 'MATH'));
         $this->assertNotEmpty($mathItems);
         $this->assertEquals('MATH10', array_values($mathItems)[0]['short_name']);
+
+        // Searching middle characters 'ATH' should not match 'MATH10'
+        $middleResponse = $this->getJson('/api/items?search=ATH');
+        $middleResponse->assertStatus(200);
+        $this->assertCount(0, $middleResponse->json('items'));
     }
 
     public function test_challan_store_returns_challan_with_loaded_items_list(): void

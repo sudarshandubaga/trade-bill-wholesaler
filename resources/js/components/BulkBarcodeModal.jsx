@@ -70,9 +70,12 @@ export default function BulkBarcodeModal({
   };
 
   const filtered = itemList.filter((it) => {
+    const term = searchTerm.toLowerCase().trim();
     const matchSearch =
-      it.name.toLowerCase().includes(searchTerm.toLowerCase().trim()) ||
-      it.barcode.toLowerCase().includes(searchTerm.toLowerCase().trim());
+      !term ||
+      String(it.name || '').toLowerCase().startsWith(term) ||
+      String(it.short_name || '').toLowerCase().startsWith(term) ||
+      String(it.barcode || '').toLowerCase().startsWith(term);
     const matchMissing = filterMissingOnly ? !it.barcode : true;
     return matchSearch && matchMissing;
   });

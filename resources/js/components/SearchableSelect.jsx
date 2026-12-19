@@ -28,6 +28,7 @@ export default function SearchableSelect({
   direction = 'down', // 'down' or 'up'
   triggerRef = null,
   onSelectNext = null,
+  searchMode = 'contains', // 'contains' or 'prefix'
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -74,13 +75,21 @@ export default function SearchableSelect({
     if (!searchQuery.trim()) return normalizedOptions;
     const q = searchQuery.toLowerCase().trim();
     return normalizedOptions.filter((opt) => {
+      if (searchMode === 'prefix') {
+        const cleanSub = String(opt.sublabel || '').replace(/^code:\s*/i, '').toLowerCase();
+        const matchLabel = String(opt.label || '').toLowerCase().startsWith(q);
+        const matchSub = cleanSub.startsWith(q);
+        const matchCode = String(opt.short_name || opt.code || '').toLowerCase().startsWith(q);
+        const matchVal = String(opt.value || '').toLowerCase().startsWith(q);
+        return matchLabel || matchSub || matchCode || matchVal;
+      }
       const matchLabel = String(opt.label || '').toLowerCase().includes(q);
       const matchSub = String(opt.sublabel || '').toLowerCase().includes(q);
       const matchBadge = String(opt.badge || '').toLowerCase().includes(q);
       const matchVal = String(opt.value || '').toLowerCase().includes(q);
       return matchLabel || matchSub || matchBadge || matchVal;
     });
-  }, [normalizedOptions, searchQuery]);
+  }, [normalizedOptions, searchQuery, searchMode]);
 
   // Close on outside click
   useEffect(() => {

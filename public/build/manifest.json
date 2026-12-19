@@ -1,6 +1,6 @@
 {
-  "_SearchableSelect-A8RmAKyo.js": {
-    "file": "assets/SearchableSelect-A8RmAKyo.js",
+  "_SearchableSelect-CiV8jefb.js": {
+    "file": "assets/SearchableSelect-CiV8jefb.js",
     "name": "SearchableSelect",
     "imports": [
       "_vendor-react-CZsXRJxG.js"
@@ -46,7 +46,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-DpqNlkzq.js",
+    "file": "assets/app-9WWJsOD1.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -108,26 +108,26 @@
     ]
   },
   "resources/js/components/BarcodePrintingModal.jsx": {
-    "file": "assets/BarcodePrintingModal-CahM2rvO.js",
+    "file": "assets/BarcodePrintingModal-DdYXVyOF.js",
     "name": "BarcodePrintingModal",
     "src": "resources/js/components/BarcodePrintingModal.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_vendor-7OC5HNn7.js"
     ]
   },
   "resources/js/components/BranchManagerModal.jsx": {
-    "file": "assets/BranchManagerModal-B-K4O1Ef.js",
+    "file": "assets/BranchManagerModal-BKmSFocn.js",
     "name": "BranchManagerModal",
     "src": "resources/js/components/BranchManagerModal.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_vendor-7OC5HNn7.js"
     ]
   },
@@ -143,7 +143,7 @@
     ]
   },
   "resources/js/components/BulkBarcodeModal.jsx": {
-    "file": "assets/BulkBarcodeModal-DfIji3N9.js",
+    "file": "assets/BulkBarcodeModal-Dj3X16dZ.js",
     "name": "BulkBarcodeModal",
     "src": "resources/js/components/BulkBarcodeModal.jsx",
     "isDynamicEntry": true,
@@ -166,7 +166,7 @@
     ]
   },
   "resources/js/components/ChallanManager.jsx": {
-    "file": "assets/ChallanManager-TKVDpvkf.js",
+    "file": "assets/ChallanManager-DZ-pj-Gd.js",
     "name": "ChallanManager",
     "src": "resources/js/components/ChallanManager.jsx",
     "isDynamicEntry": true,
@@ -175,35 +175,35 @@
       "resources/js/components/InventoryManager.jsx",
       "_vendor-7OC5HNn7.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js"
     ]
   },
   "resources/js/components/CreditDebitNoteEntry.jsx": {
-    "file": "assets/CreditDebitNoteEntry-VQR6KNS8.js",
+    "file": "assets/CreditDebitNoteEntry-CFl1lryz.js",
     "name": "CreditDebitNoteEntry",
     "src": "resources/js/components/CreditDebitNoteEntry.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_vendor-7OC5HNn7.js"
     ]
   },
   "resources/js/components/CreditDebitNoteManager.jsx": {
-    "file": "assets/CreditDebitNoteManager-CAOXaonY.js",
+    "file": "assets/CreditDebitNoteManager-BUJZcXDz.js",
     "name": "CreditDebitNoteManager",
     "src": "resources/js/components/CreditDebitNoteManager.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js",
@@ -223,27 +223,27 @@
     ]
   },
   "resources/js/components/HsnManager.jsx": {
-    "file": "assets/HsnManager-oaquomBC.js",
+    "file": "assets/HsnManager-CDlbLR2r.js",
     "name": "HsnManager",
     "src": "resources/js/components/HsnManager.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_usePagination-9KQ7yjf1.js",
       "_vendor-7OC5HNn7.js"
     ]
   },
   "resources/js/components/InventoryManager.jsx": {
-    "file": "assets/InventoryManager-B71wJ0ZR.js",
+    "file": "assets/InventoryManager-KQk3RWTW.js",
     "name": "InventoryManager",
     "src": "resources/js/components/InventoryManager.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js",
@@ -263,13 +263,13 @@
     ]
   },
   "resources/js/components/ItemsServices.jsx": {
-    "file": "assets/ItemsServices-DLJ42ARR.js",
+    "file": "assets/ItemsServices-BBxyXIko.js",
     "name": "ItemsServices",
     "src": "resources/js/components/ItemsServices.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_vendor-7OC5HNn7.js"
     ]
   },
@@ -284,7 +284,7 @@
     ]
   },
   "resources/js/components/POS.jsx": {
-    "file": "assets/POS-DVFT6nlT.js",
+    "file": "assets/POS-CSS8oQ5Y.js",
     "name": "POS",
     "src": "resources/js/components/POS.jsx",
     "isDynamicEntry": true,
@@ -306,14 +306,14 @@
     ]
   },
   "resources/js/components/PurchaseEntry.jsx": {
-    "file": "assets/PurchaseEntry-Ccji_Glk.js",
+    "file": "assets/PurchaseEntry-BTEDSIzd.js",
     "name": "PurchaseEntry",
     "src": "resources/js/components/PurchaseEntry.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js",
@@ -321,14 +321,14 @@
     ]
   },
   "resources/js/components/PurchaseManager.jsx": {
-    "file": "assets/PurchaseManager-BMrtQWRm.js",
+    "file": "assets/PurchaseManager-BCjDC0WY.js",
     "name": "PurchaseManager",
     "src": "resources/js/components/PurchaseManager.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js",
@@ -336,7 +336,7 @@
     ]
   },
   "resources/js/components/ReportsHub.jsx": {
-    "file": "assets/ReportsHub-dWZBtZkc.js",
+    "file": "assets/ReportsHub-BfyMqmNj.js",
     "name": "ReportsHub",
     "src": "resources/js/components/ReportsHub.jsx",
     "isDynamicEntry": true,
@@ -344,7 +344,7 @@
       "resources/js/app.jsx",
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js",
@@ -367,14 +367,14 @@
     ]
   },
   "resources/js/components/StockMovementEntry.jsx": {
-    "file": "assets/StockMovementEntry-CIFEWU5M.js",
+    "file": "assets/StockMovementEntry-BLkZyJ7v.js",
     "name": "StockMovementEntry",
     "src": "resources/js/components/StockMovementEntry.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_vendor-7OC5HNn7.js"
@@ -402,27 +402,27 @@
     ]
   },
   "resources/js/components/UserManagerModal.jsx": {
-    "file": "assets/UserManagerModal-C7sH5YXK.js",
+    "file": "assets/UserManagerModal-Ndn42ZhA.js",
     "name": "UserManagerModal",
     "src": "resources/js/components/UserManagerModal.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_usePagination-9KQ7yjf1.js",
       "_vendor-7OC5HNn7.js"
     ]
   },
   "resources/js/components/VoucherManager.jsx": {
-    "file": "assets/VoucherManager-DqnZ5Qdl.js",
+    "file": "assets/VoucherManager-CKHWlZgs.js",
     "name": "VoucherManager",
     "src": "resources/js/components/VoucherManager.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-react-CZsXRJxG.js",
       "_vendor-axios-BCn5QfZZ.js",
-      "_SearchableSelect-A8RmAKyo.js",
+      "_SearchableSelect-CiV8jefb.js",
       "_printHelper-BiKEeszL.js",
       "_dateHelper-XnaH8f0u.js",
       "_usePagination-9KQ7yjf1.js",

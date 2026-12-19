@@ -796,6 +796,7 @@ export default function CreditDebitNoteManager({
                       }}
                       placeholder="+ Search & Add Product to Return..."
                       searchPlaceholder="Search product name or code..."
+                      searchMode="prefix"
                       theme="light"
                     />
                   </div>
