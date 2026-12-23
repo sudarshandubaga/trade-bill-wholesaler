@@ -646,7 +646,10 @@ export default function MainApp() {
       const itemsRes = await axios.get('/api/items');
       setItems(itemsRes.data?.items || itemsRes.data || []);
     } catch (err) {
-      addToast(err.response?.data?.message || 'Failed to save item', 'error');
+      const validationErrors = err.response?.data?.errors;
+      const firstError = validationErrors ? Object.values(validationErrors).flat()[0] : null;
+      addToast(firstError || err.response?.data?.message || 'Failed to save item', 'error');
+      throw err;
     } finally {
       setIsSavingItem(false);
     }

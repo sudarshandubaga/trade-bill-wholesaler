@@ -80,6 +80,7 @@ export default function StockMovementEntry({
   // -------------------------------------------------------------
   const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
   const [popupProductSearchQuery, setPopupProductSearchQuery] = useState('');
+  const [popupCodeSearchQuery, setPopupCodeSearchQuery] = useState('');
   const [popupSelectedProduct, setPopupSelectedProduct] = useState(null);
   const [isPopupDropdownOpen, setIsPopupDropdownOpen] = useState(false);
   const [popupHighlightedIndex, setPopupHighlightedIndex] = useState(0);
@@ -178,21 +179,24 @@ export default function StockMovementEntry({
   // Filter products for popup
   const popupFilteredProducts = useMemo(() => {
     const q = popupProductSearchQuery.toLowerCase().trim();
-    if (!q) {
+    const codeQ = popupCodeSearchQuery.toLowerCase().trim();
+    if (!q && !codeQ) {
       return itemList.filter((it) => it.is_active !== false).slice(0, 35);
     }
     return itemList.filter((it) => {
       if (it.is_active === false) return false;
-      const matchName = String(it.name || '').toLowerCase().startsWith(q);
-      const matchSku = String(it.short_name || it.sku || it.code || '').toLowerCase().startsWith(q);
-      return matchName || matchSku;
+      const itemCode = String(it.short_name || it.sku || it.code || '').trim().toLowerCase();
+      const matchName = !q || String(it.name || '').toLowerCase().startsWith(q) || itemCode === q;
+      const matchCode = !codeQ || itemCode === codeQ;
+      return matchName && matchCode;
     }).slice(0, 35);
-  }, [itemList, popupProductSearchQuery]);
+  }, [itemList, popupProductSearchQuery, popupCodeSearchQuery]);
 
   const handleSelectProductInPopup = (product) => {
     if (!product) return;
     setPopupSelectedProduct(product);
     setPopupProductSearchQuery(product.name || '');
+    setPopupCodeSearchQuery(product.short_name || product.sku || product.code || '');
     setIsPopupDropdownOpen(false);
 
     const pPurchase = Number(product.purchase_price ?? 0);
@@ -318,6 +322,7 @@ export default function StockMovementEntry({
     // Reset popup fields for consecutive entry
     setPopupSelectedProduct(null);
     setPopupProductSearchQuery('');
+    setPopupCodeSearchQuery('');
     setPopupQty('1');
     setPopupRate('');
     setIsPopupDropdownOpen(false);
@@ -848,25 +853,42 @@ export default function StockMovementEntry({
               {/* Product Search & Dropdown */}
               <div className="relative" ref={popupDropdownRef}>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Product Name / SKU Code *
+                  Product Name / Item Code *
                 </label>
-                <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    ref={popupSearchInputRef}
-                    type="text"
-                    autoFocus
-                    placeholder="Search product name, SKU, item code..."
-                    value={popupProductSearchQuery}
-                    onChange={(e) => {
-                      setPopupProductSearchQuery(e.target.value);
-                      setIsPopupDropdownOpen(true);
-                      setPopupHighlightedIndex(0);
-                    }}
-                    onFocus={() => setIsPopupDropdownOpen(true)}
-                    onKeyDown={handlePopupProductKeyDown}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium focus:bg-white focus:border-amber-400 outline-none"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div className="relative sm:col-span-8">
+                    <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      ref={popupSearchInputRef}
+                      type="text"
+                      autoFocus
+                      placeholder="Search product by name..."
+                      value={popupProductSearchQuery}
+                      onChange={(e) => {
+                        setPopupProductSearchQuery(e.target.value);
+                        setIsPopupDropdownOpen(true);
+                        setPopupHighlightedIndex(0);
+                      }}
+                      onFocus={() => setIsPopupDropdownOpen(true)}
+                      onKeyDown={handlePopupProductKeyDown}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium focus:bg-white focus:border-amber-400 outline-none"
+                    />
+                  </div>
+                  <div className="relative sm:col-span-4">
+                    <input
+                      type="text"
+                      placeholder="Exact item code..."
+                      value={popupCodeSearchQuery}
+                      onChange={(e) => {
+                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
+                        setIsPopupDropdownOpen(true);
+                        setPopupHighlightedIndex(0);
+                      }}
+                      onFocus={() => setIsPopupDropdownOpen(true)}
+                      onKeyDown={handlePopupProductKeyDown}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono font-bold uppercase focus:bg-white focus:border-amber-400 outline-none"
+                    />
+                  </div>
                 </div>
 
                 {isPopupDropdownOpen && popupFilteredProducts.length > 0 && (

@@ -3,6 +3,7 @@ import {
   Package,
   Plus,
   Search,
+  Tag,
   Edit2,
   Trash2,
   X,
@@ -33,6 +34,7 @@ export default function ItemsServices({
   const currency = tenant?.currency || '₹';
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [codeSearchTerm, setCodeSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [viewMode, setViewMode] = useState('table'); // 'table' or 'grid'
 
@@ -116,25 +118,31 @@ export default function ItemsServices({
 
   // Filter items
   const filteredItems = useMemo(() => {
+    const nameTerm = searchTerm.toLowerCase().trim();
+    const codeTerm = codeSearchTerm.toLowerCase().trim();
+
     return itemList.filter((it) => {
-      const term = searchTerm.toLowerCase().trim();
-      const matchSearch =
-        !term ||
-        (it.short_name && it.short_name.toLowerCase().startsWith(term));
+      const matchName =
+        !nameTerm ||
+        (it.name && it.name.toLowerCase().startsWith(nameTerm));
+
+      const matchCode =
+        !codeTerm ||
+        (it.short_name && it.short_name.trim().toLowerCase() === codeTerm);
 
       const matchStatus =
         statusFilter === 'all' ||
         (statusFilter === 'active' && it.is_active !== false) ||
         (statusFilter === 'inactive' && it.is_active === false);
 
-      return matchSearch && matchStatus;
+      return matchName && matchCode && matchStatus;
     });
-  }, [itemList, searchTerm, statusFilter]);
+  }, [itemList, searchTerm, codeSearchTerm, statusFilter]);
 
   // Reset page when search, status or page size changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, statusFilter, pageSize]);
+  }, [searchTerm, codeSearchTerm, statusFilter, pageSize]);
 
   // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
@@ -212,10 +220,37 @@ export default function ItemsServices({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name.trim()) {
+    const trimmedName = formData.name.trim();
+    const normalizedShortName = formData.short_name.trim().toUpperCase();
+
+    if (!trimmedName) {
       addToast('Product name is required', 'error');
+      nameInputRef.current?.focus();
       return;
     }
+
+    const duplicateName = itemList.some(
+      (it) => it.id !== editingItem?.id && (it.name || '').trim().toLowerCase() === trimmedName.toLowerCase()
+    );
+    if (duplicateName) {
+      addToast('An item with this name already exists', 'error');
+      nameInputRef.current?.focus();
+      nameInputRef.current?.select?.();
+      return;
+    }
+
+    if (normalizedShortName) {
+      const duplicateShortName = itemList.some(
+        (it) => it.id !== editingItem?.id && (it.short_name || '').trim().toUpperCase() === normalizedShortName
+      );
+      if (duplicateShortName) {
+        addToast('An item with this short name / code already exists', 'error');
+        skuInputRef.current?.focus();
+        skuInputRef.current?.select?.();
+        return;
+      }
+    }
+
     if (!formData.price || parseFloat(formData.price) < 0) {
       addToast('Please enter a valid price', 'error');
       return;
@@ -319,15 +354,27 @@ export default function ItemsServices({
       {/* Filters Bar */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Search by Short Name */}
-          <div className="relative w-full sm:w-72">
+          {/* Search by Item Name */}
+          <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by short name / item code..."
+              placeholder="Search by item name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-amber-400 outline-none transition-colors"
+            />
+          </div>
+
+          {/* Separate Field: Search by Item Code / Short Name */}
+          <div className="relative w-full sm:w-56">
+            <Tag className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by item code..."
+              value={codeSearchTerm}
+              onChange={(e) => setCodeSearchTerm(e.target.value.toUpperCase())}
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:bg-white focus:border-amber-400 outline-none transition-colors"
             />
           </div>
 
@@ -865,8 +912,8 @@ export default function ItemsServices({
                 />
               </div>
 
-              {/* Selling Rate & Unit */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Selling Rate (& Unit when editing existing item) */}
+              <div className={`grid grid-cols-1 ${editingItem ? 'sm:grid-cols-2' : ''} gap-3.5`}>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Rate ({currency}) <span className="text-rose-500">*</span>
@@ -882,42 +929,49 @@ export default function ItemsServices({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
-                        unitInputRef.current?.focus();
+                        if (editingItem) {
+                          unitInputRef.current?.focus();
+                        } else {
+                          stockInputRef.current?.focus();
+                          stockInputRef.current?.select?.();
+                        }
                       }
                     }}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-amber-700 text-xs font-mono font-black focus:bg-white focus:border-amber-400 outline-none"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Unit of Measure</label>
-                  <SearchableSelect
-                    triggerRef={unitInputRef}
-                    onSelectNext={() => {
-                      stockInputRef.current?.focus();
-                      stockInputRef.current?.select?.();
-                    }}
-                    options={[
-                      { value: 'Pcs', label: 'Pcs (Pieces)' },
-                      { value: 'Box', label: 'Box' },
-                      { value: 'Ctn', label: 'Ctn (Carton)' },
-                      { value: 'Pack', label: 'Pack' },
-                      { value: 'Bag', label: 'Bag' },
-                      { value: 'Dozen', label: 'Dozen' },
-                      { value: 'Kg', label: 'Kg' },
-                      { value: 'Quintal', label: 'Quintal' },
-                      { value: 'Pair', label: 'Pair' },
-                      { value: 'Set', label: 'Set' },
-                      { value: 'Meter', label: 'Meter' },
-                      { value: 'Roll', label: 'Roll' }
-                    ]}
-                    value={formData.unit || 'Pcs'}
-                    onChange={(val) => setFormData({ ...formData, unit: val || 'Pcs' })}
-                    placeholder="Select Unit"
-                    searchPlaceholder="Search unit..."
-                    theme="light"
-                  />
-                </div>
+                {editingItem && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Unit of Measure</label>
+                    <SearchableSelect
+                      triggerRef={unitInputRef}
+                      onSelectNext={() => {
+                        stockInputRef.current?.focus();
+                        stockInputRef.current?.select?.();
+                      }}
+                      options={[
+                        { value: 'Pcs', label: 'Pcs (Pieces)' },
+                        { value: 'Box', label: 'Box' },
+                        { value: 'Ctn', label: 'Ctn (Carton)' },
+                        { value: 'Pack', label: 'Pack' },
+                        { value: 'Bag', label: 'Bag' },
+                        { value: 'Dozen', label: 'Dozen' },
+                        { value: 'Kg', label: 'Kg' },
+                        { value: 'Quintal', label: 'Quintal' },
+                        { value: 'Pair', label: 'Pair' },
+                        { value: 'Set', label: 'Set' },
+                        { value: 'Meter', label: 'Meter' },
+                        { value: 'Roll', label: 'Roll' }
+                      ]}
+                      value={formData.unit || 'Pcs'}
+                      onChange={(val) => setFormData({ ...formData, unit: val || 'Pcs' })}
+                      placeholder="Select Unit"
+                      searchPlaceholder="Search unit..."
+                      theme="light"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Stock Quantity & Alert Level */}

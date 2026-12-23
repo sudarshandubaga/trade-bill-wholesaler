@@ -9,6 +9,8 @@ use App\Models\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ItemController extends Controller
 {
@@ -71,9 +73,30 @@ class ItemController extends Controller
     {
         $tenant = $this->getCurrentTenant();
 
+        $normalizedName = trim((string) $request->input('name', ''));
+        $rawShortName = $request->input('short_name');
+        $normalizedShortName = is_string($rawShortName) && trim($rawShortName) !== ''
+            ? strtoupper(trim($rawShortName))
+            : null;
+
+        $request->merge([
+            'name' => $normalizedName,
+            'short_name' => $normalizedShortName,
+        ]);
+
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'short_name' => 'nullable|string|max:50',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('items', 'name')->where(fn ($q) => $q->where('tenant_id', $tenant->id)),
+            ],
+            'short_name' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('items', 'short_name')->where(fn ($q) => $q->where('tenant_id', $tenant->id)),
+            ],
             'hsn_sac' => 'nullable|string|max:30',
             'brand' => 'nullable|string|max:100',
             'category' => 'nullable|string|max:100',
@@ -90,9 +113,14 @@ class ItemController extends Controller
             'description' => 'nullable|string|max:1000',
             'is_active' => 'nullable|boolean',
             'branch_id' => 'nullable|exists:branches,id',
+        ], [
+            'name.unique' => 'An item with this name already exists.',
+            'short_name.unique' => 'An item with this short name / code already exists.',
         ]);
 
-        $shortName = ! empty($validated['short_name']) ? strtoupper(trim($validated['short_name'])) : null;
+        $this->ensureCaseInsensitiveUnique($tenant->id, $validated['name'], $normalizedShortName);
+
+        $shortName = $normalizedShortName;
         $barcode = ! empty($validated['barcode']) ? trim($validated['barcode']) : null;
 
         $item = Item::create([
@@ -141,9 +169,34 @@ class ItemController extends Controller
         $tenant = $this->getCurrentTenant();
         $item = Item::where('tenant_id', $tenant->id)->findOrFail($id);
 
+        $normalizedName = trim((string) $request->input('name', ''));
+        $rawShortName = $request->input('short_name');
+        $normalizedShortName = is_string($rawShortName) && trim($rawShortName) !== ''
+            ? strtoupper(trim($rawShortName))
+            : null;
+
+        $request->merge([
+            'name' => $normalizedName,
+            'short_name' => $normalizedShortName,
+        ]);
+
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'short_name' => 'nullable|string|max:50',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('items', 'name')
+                    ->where(fn ($q) => $q->where('tenant_id', $tenant->id))
+                    ->ignore($item->id),
+            ],
+            'short_name' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('items', 'short_name')
+                    ->where(fn ($q) => $q->where('tenant_id', $tenant->id))
+                    ->ignore($item->id),
+            ],
             'hsn_sac' => 'nullable|string|max:30',
             'brand' => 'nullable|string|max:100',
             'category' => 'nullable|string|max:100',
@@ -159,9 +212,14 @@ class ItemController extends Controller
             'unit' => 'nullable|string|max:30',
             'description' => 'nullable|string|max:1000',
             'is_active' => 'nullable|boolean',
+        ], [
+            'name.unique' => 'An item with this name already exists.',
+            'short_name.unique' => 'An item with this short name / code already exists.',
         ]);
 
-        $shortName = ! empty($validated['short_name']) ? strtoupper(trim($validated['short_name'])) : null;
+        $this->ensureCaseInsensitiveUnique($tenant->id, $validated['name'], $normalizedShortName, $item->id);
+
+        $shortName = $normalizedShortName;
         $barcode = ! empty($validated['barcode']) ? trim($validated['barcode']) : null;
 
         $item->update([
@@ -202,5 +260,37 @@ class ItemController extends Controller
         return response()->json([
             'message' => 'Item removed successfully',
         ]);
+    }
+
+    /**
+     * Ensure item name and short_name are unique per tenant (case-insensitive).
+     */
+    private function ensureCaseInsensitiveUnique(int $tenantId, string $name, ?string $shortName, ?int $ignoreId = null): void
+    {
+        $errors = [];
+
+        $nameExists = Item::where('tenant_id', $tenantId)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+            ->exists();
+
+        if ($nameExists) {
+            $errors['name'] = ['An item with this name already exists.'];
+        }
+
+        if ($shortName !== null && $shortName !== '') {
+            $shortExists = Item::where('tenant_id', $tenantId)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->whereRaw('LOWER(short_name) = ?', [mb_strtolower($shortName)])
+                ->exists();
+
+            if ($shortExists) {
+                $errors['short_name'] = ['An item with this short name / code already exists.'];
+            }
+        }
+
+        if (! empty($errors)) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 }

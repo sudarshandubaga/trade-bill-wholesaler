@@ -37,7 +37,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-D9BgOJcn.css",
+    "file": "assets/app-Dl9WXAMY.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -46,7 +46,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-9WWJsOD1.js",
+    "file": "assets/app-CXsikstA.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -263,7 +263,7 @@
     ]
   },
   "resources/js/components/ItemsServices.jsx": {
-    "file": "assets/ItemsServices-BBxyXIko.js",
+    "file": "assets/ItemsServices-TuH9SNdE.js",
     "name": "ItemsServices",
     "src": "resources/js/components/ItemsServices.jsx",
     "isDynamicEntry": true,
@@ -284,7 +284,7 @@
     ]
   },
   "resources/js/components/POS.jsx": {
-    "file": "assets/POS-CSS8oQ5Y.js",
+    "file": "assets/POS-BVZ-2guy.js",
     "name": "POS",
     "src": "resources/js/components/POS.jsx",
     "isDynamicEntry": true,
@@ -336,7 +336,7 @@
     ]
   },
   "resources/js/components/ReportsHub.jsx": {
-    "file": "assets/ReportsHub-BfyMqmNj.js",
+    "file": "assets/ReportsHub-DN2PLKXH.js",
     "name": "ReportsHub",
     "src": "resources/js/components/ReportsHub.jsx",
     "isDynamicEntry": true,
@@ -367,7 +367,7 @@
     ]
   },
   "resources/js/components/StockMovementEntry.jsx": {
-    "file": "assets/StockMovementEntry-BLkZyJ7v.js",
+    "file": "assets/StockMovementEntry-Cgg4UDlm.js",
     "name": "StockMovementEntry",
     "src": "resources/js/components/StockMovementEntry.jsx",
     "isDynamicEntry": true,

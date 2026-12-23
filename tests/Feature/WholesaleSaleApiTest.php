@@ -282,7 +282,7 @@ class WholesaleSaleApiTest extends TestCase
         $this->assertEquals(47.00, (float)$this->item2->fresh()->stock_quantity);
     }
 
-    public function test_cannot_create_wholesale_bill_if_item_is_out_of_stock(): void
+    public function test_can_create_wholesale_bill_even_if_item_is_out_of_stock(): void
     {
         $this->actingAs($this->tenant, 'web');
 
@@ -319,17 +319,15 @@ class WholesaleSaleApiTest extends TestCase
         ];
 
         $response = $this->postJson('/api/sales', $payload);
-        $response->assertStatus(422);
-        $response->assertJsonFragment([
-            'message' => "Item 'Empty Stock Item' is out of stock and cannot be billed.",
-        ]);
+        $response->assertStatus(201);
+        $this->assertEquals(0.00, (float) $outOfStockItem->fresh()->stock_quantity);
     }
 
-    public function test_cannot_create_wholesale_bill_if_quantity_exceeds_stock(): void
+    public function test_can_create_wholesale_bill_even_if_quantity_exceeds_stock(): void
     {
         $this->actingAs($this->tenant, 'web');
 
-        // item2 has stock 50.00. Attempt to sell 60.
+        // item2 has stock 50.00. Sell 60.
         $payload = [
             'branch_id' => $this->branch->id,
             'customer_id' => $this->customer->id,
@@ -352,9 +350,7 @@ class WholesaleSaleApiTest extends TestCase
         ];
 
         $response = $this->postJson('/api/sales', $payload);
-        $response->assertStatus(422);
-        $response->assertJsonFragment([
-            'message' => "Requested quantity (60) exceeds available stock (50) for 'Refined Cooking Oil 15L Tin'.",
-        ]);
+        $response->assertStatus(201);
+        $this->assertEquals(0.00, (float) $this->item2->fresh()->stock_quantity);
     }
 }

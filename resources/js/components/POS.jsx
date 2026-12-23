@@ -250,12 +250,7 @@ export default function POS({
     setCart((prev) =>
       prev.map((i) => {
         if (String(i.item?.id) !== String(itemId)) return i;
-        const availableStock = Number(i.item?.stock_quantity ?? 0);
         const parsedNewQty = parseFloat(newQty);
-        if (newQty !== '' && !isNaN(parsedNewQty) && parsedNewQty > availableStock) {
-          addToast(`Cannot exceed available stock of ${availableStock} ${i.item?.unit || 'units'} for "${i.item?.name}".`, 'error');
-          return i;
-        }
         const qty = newQty === '' ? '' : Math.max(0.01, parsedNewQty || 0);
         const rate = Math.max(0, Number(i.unit_price) || 0);
         const newGross = (Number(qty) || 0) * rate;
@@ -496,12 +491,14 @@ export default function POS({
   // -------------------------------------------------------------
   const [popupSelectedProduct, setPopupSelectedProduct] = useState(null);
   const [popupProductSearchQuery, setPopupProductSearchQuery] = useState('');
+  const [popupCodeSearchQuery, setPopupCodeSearchQuery] = useState('');
   const [popupHighlightedProductIndex, setPopupHighlightedProductIndex] = useState(0);
   const [popupQty, setPopupQty] = useState('1');
   const [popupDiscountPercent, setPopupDiscountPercent] = useState('');
   const [popupFeedbackMsg, setPopupFeedbackMsg] = useState('');
 
   const popupProductSearchInputRef = useRef(null);
+  const popupCodeSearchInputRef = useRef(null);
   const popupQtyInputRef = useRef(null);
   const popupDiscountInputRef = useRef(null);
   const popupDropdownRef = useRef(null);
@@ -601,27 +598,24 @@ export default function POS({
   // Products filtered for the popup search
   const popupFilteredProducts = useMemo(() => {
     const q = popupProductSearchQuery.toLowerCase().trim();
-    if (!q) {
+    const codeQ = popupCodeSearchQuery.toLowerCase().trim();
+    if (!q && !codeQ) {
       return itemList.filter((it) => it.is_active !== false).slice(0, 40);
     }
     return itemList.filter((it) => {
       if (it.is_active === false) return false;
-      const matchName = String(it.name || '').toLowerCase().startsWith(q);
-      const matchSku = String(it.short_name || it.sku || it.code || '').toLowerCase().startsWith(q);
-      return matchName || matchSku;
+      const itemCode = String(it.short_name || it.sku || it.code || '').trim().toLowerCase();
+      const matchName = !q || String(it.name || '').toLowerCase().startsWith(q) || itemCode === q;
+      const matchCode = !codeQ || itemCode === codeQ;
+      return matchName && matchCode;
     }).slice(0, 40);
-  }, [itemList, popupProductSearchQuery]);
+  }, [itemList, popupProductSearchQuery, popupCodeSearchQuery]);
 
   const handlePopupSelectProduct = (product) => {
     if (!product) return;
-    const availableStock = Number(product.stock_quantity ?? 0);
-    if (availableStock <= 0) {
-      addToast(`"${product.name}" is out of stock (0 ${product.unit || 'Pcs'}) and cannot be added to bill.`, 'error');
-      setPopupFeedbackMsg(`"${product.name}" is out of stock!`);
-      return;
-    }
     setPopupSelectedProduct(product);
     setPopupProductSearchQuery(product.name || '');
+    setPopupCodeSearchQuery(product.short_name || product.sku || product.code || '');
     setIsPopupProductDropdownOpen(false);
     if (popupDiscountPercent === '' && bulkDiscountPercent !== '') {
       setPopupDiscountPercent(bulkDiscountPercent);
@@ -696,27 +690,8 @@ export default function POS({
       return;
     }
 
-    const availableStock = Number(popupSelectedProduct.stock_quantity ?? 0);
-    if (availableStock <= 0) {
-      addToast(`"${popupSelectedProduct.name}" is out of stock and cannot be added to bill.`, 'error');
-      setPopupFeedbackMsg(`Cannot add: "${popupSelectedProduct.name}" is out of stock!`);
-      return;
-    }
-
     const parsedQty = parseFloat(popupQty);
     const qtyToAdd = (!isNaN(parsedQty) && parsedQty > 0) ? parsedQty : 1;
-
-    // Check against total stock considering current items in cart
-    const existingInCart = cart.find((i) => String(i.item?.id) === String(popupSelectedProduct.id));
-    const currentInCartQty = existingInCart ? (Number(existingInCart.quantity) || 0) : 0;
-    if (currentInCartQty + qtyToAdd > availableStock) {
-      addToast(
-        `Cannot add ${qtyToAdd}. Only ${availableStock} ${popupSelectedProduct.unit || 'units'} available in stock${currentInCartQty > 0 ? ` (Cart already has ${currentInCartQty})` : ''}.`,
-        'error'
-      );
-      setPopupFeedbackMsg(`Stock limit exceeded! Max available: ${availableStock}`);
-      return;
-    }
 
     const rate = Number(popupSelectedProduct.price ?? popupSelectedProduct.rate ?? popupSelectedProduct.unit_price ?? 0) || 0;
     const discPct = popupDiscountPercent !== '' ? Math.min(100, Math.max(0, parseFloat(popupDiscountPercent) || 0)) : '';
@@ -772,6 +747,7 @@ export default function POS({
     // Reset popup input fields for the next product
     setPopupSelectedProduct(null);
     setPopupProductSearchQuery('');
+    setPopupCodeSearchQuery('');
     setPopupQty('1');
     // Discount remains previous value (do not reset popupDiscountPercent)
     setIsPopupProductDropdownOpen(false);
@@ -799,7 +775,7 @@ export default function POS({
   const isPopupQtyExceeded = Boolean(popupSelectedProduct && popupSelectedAvailableStock !== null && (
     (popupQtyNum + popupCurrentInCartQty) > popupSelectedAvailableStock
   ));
-  const canAddFromPopup = Boolean(popupSelectedProduct && !isPopupOutOfStock && !isPopupQtyExceeded && popupQtyNum > 0);
+  const canAddFromPopup = Boolean(popupSelectedProduct && popupQtyNum > 0);
 
   const manualBillDiscount = Number(discountAmount) || 0;
   const grandTotal = Math.max(0, Math.round((netSubtotal - manualBillDiscount) * 100) / 100);
@@ -1817,39 +1793,75 @@ export default function POS({
                   <span className="text-[10px] text-slate-400 font-mono">Type & use ↑ / ↓ & Enter</span>
                 </label>
 
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    ref={popupProductSearchInputRef}
-                    type="text"
-                    value={popupProductSearchQuery}
-                    onChange={(e) => {
-                      setPopupProductSearchQuery(e.target.value);
-                      setIsPopupProductDropdownOpen(true);
-                      setPopupHighlightedProductIndex(0);
-                    }}
-                    onFocus={(e) => {
-                      e.target.select();
-                      setIsPopupProductDropdownOpen(true);
-                    }}
-                    onKeyDown={handlePopupProductKeyDown}
-                    placeholder="Search product by name, SKU, code..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-9 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
-                  />
-                  {popupProductSearchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPopupProductSearchQuery('');
-                        setPopupSelectedProduct(null);
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div className="relative sm:col-span-8">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      ref={popupProductSearchInputRef}
+                      type="text"
+                      value={popupProductSearchQuery}
+                      onChange={(e) => {
+                        setPopupProductSearchQuery(e.target.value);
                         setIsPopupProductDropdownOpen(true);
-                        popupProductSearchInputRef.current?.focus();
+                        setPopupHighlightedProductIndex(0);
                       }}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                      onFocus={(e) => {
+                        e.target.select();
+                        setIsPopupProductDropdownOpen(true);
+                      }}
+                      onKeyDown={handlePopupProductKeyDown}
+                      placeholder="Search product by name..."
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-9 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
+                    />
+                    {popupProductSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPopupProductSearchQuery('');
+                          setPopupSelectedProduct(null);
+                          setIsPopupProductDropdownOpen(true);
+                          popupProductSearchInputRef.current?.focus();
+                        }}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="relative sm:col-span-4">
+                    <input
+                      ref={popupCodeSearchInputRef}
+                      type="text"
+                      value={popupCodeSearchQuery}
+                      onChange={(e) => {
+                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
+                        setIsPopupProductDropdownOpen(true);
+                        setPopupHighlightedProductIndex(0);
+                      }}
+                      onFocus={(e) => {
+                        e.target.select();
+                        setIsPopupProductDropdownOpen(true);
+                      }}
+                      onKeyDown={handlePopupProductKeyDown}
+                      placeholder="Exact short code..."
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pr-7 py-2 text-xs font-mono font-bold uppercase text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
+                    />
+                    {popupCodeSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPopupCodeSearchQuery('');
+                          setPopupSelectedProduct(null);
+                          setIsPopupProductDropdownOpen(true);
+                          popupCodeSearchInputRef.current?.focus();
+                        }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Dropdown Results */}
@@ -1867,23 +1879,19 @@ export default function POS({
                           onClick={() => handlePopupSelectProduct(p)}
                           onMouseEnter={() => setPopupHighlightedProductIndex(idx)}
                           className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${
-                            isOutOfStock
-                              ? isHighlighted
-                                ? 'bg-rose-100/90 text-rose-950 font-bold border border-rose-300 ring-1 ring-rose-400/40 opacity-80'
-                                : 'hover:bg-rose-50/70 text-slate-500 opacity-60'
-                              : isHighlighted
-                                ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 ring-1 ring-amber-400/40'
+                            isHighlighted
+                              ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 ring-1 ring-amber-400/40'
+                              : isOutOfStock
+                                ? 'hover:bg-rose-50/70 text-slate-700'
                                 : 'hover:bg-slate-50 text-slate-800'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className={`text-xs truncate ${
-                                isOutOfStock
-                                  ? 'font-bold line-through text-slate-500'
-                                  : isHighlighted
-                                    ? 'font-black text-amber-950'
-                                    : 'font-bold text-slate-900'
+                                isHighlighted
+                                  ? 'font-black text-amber-950'
+                                  : 'font-bold text-slate-900'
                               }`}>
                                 {p.name}
                               </span>
@@ -1910,7 +1918,7 @@ export default function POS({
                               <span className="font-bold text-slate-700">{currency}{pPrice.toFixed(2)}</span>
                             </div>
                           </div>
-                          <span className={`text-[11px] font-mono font-black shrink-0 ml-2 ${isOutOfStock ? 'text-slate-400 line-through' : 'text-amber-800'}`}>
+                          <span className="text-[11px] font-mono font-black shrink-0 ml-2 text-amber-800">
                             {currency}{pPrice.toFixed(2)}
                           </span>
                         </div>
@@ -1919,7 +1927,7 @@ export default function POS({
 
                     {popupFilteredProducts.length === 0 && (
                       <div className="p-4 text-center text-xs text-slate-400">
-                        No product matches "{popupProductSearchQuery}"
+                        No product matches "{popupCodeSearchQuery || popupProductSearchQuery}"
                       </div>
                     )}
                   </div>
@@ -1966,11 +1974,9 @@ export default function POS({
                     ref={popupQtyInputRef}
                     type="number"
                     min="0.001"
-                    max={popupSelectedAvailableStock !== null && popupSelectedAvailableStock > 0 ? popupSelectedAvailableStock : undefined}
                     step="any"
                     required
                     value={popupQty}
-                    disabled={isPopupOutOfStock}
                     onFocus={(e) => e.target.select()}
                     onChange={(e) => setPopupQty(e.target.value)}
                     onKeyDown={(e) => {
@@ -1986,11 +1992,9 @@ export default function POS({
                       }
                     }}
                     className={`w-full border rounded-xl px-3 py-2 text-xs font-mono font-black focus:outline-none focus:ring-1 ${
-                      isPopupOutOfStock
-                        ? 'bg-slate-100 border-rose-300 text-rose-500 cursor-not-allowed'
-                        : isPopupQtyExceeded
-                          ? 'bg-rose-50 border-rose-400 text-rose-900 focus:border-rose-500 focus:ring-rose-400/20'
-                          : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-amber-500 focus:bg-white focus:ring-amber-500/20'
+                      isPopupOutOfStock || isPopupQtyExceeded
+                        ? 'bg-amber-50 border-amber-300 text-amber-900 focus:border-amber-500 focus:ring-amber-400/20'
+                        : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-amber-500 focus:bg-white focus:ring-amber-500/20'
                     }`}
                     placeholder="1"
                     title="Enter quantity (Press Enter to move to Discount %)"
@@ -2035,15 +2039,15 @@ export default function POS({
 
               </div>
 
-              {/* Stock Warning Messages */}
+              {/* Stock Info Note (Non-blocking) */}
               {popupSelectedProduct && isPopupOutOfStock && (
-                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                  <span>⚠️ "{popupSelectedProduct.name}" is out of stock (0 {popupSelectedProduct.unit || 'Pcs'}) and cannot be added to the bill.</span>
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
+                  <span>ℹ️ "{popupSelectedProduct.name}" is currently out of stock (0 {popupSelectedProduct.unit || 'Pcs'}). You can still add it to the bill.</span>
                 </div>
               )}
               {popupSelectedProduct && !isPopupOutOfStock && isPopupQtyExceeded && (
-                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                  <span>⚠️ Total quantity ({popupQtyNum + popupCurrentInCartQty}) exceeds available stock ({popupSelectedAvailableStock} {popupSelectedProduct.unit || 'Pcs'}). {popupCurrentInCartQty > 0 ? `(Cart already has ${popupCurrentInCartQty})` : ''}</span>
+                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
+                  <span>ℹ️ Total quantity ({popupQtyNum + popupCurrentInCartQty}) exceeds current stock ({popupSelectedAvailableStock} {popupSelectedProduct.unit || 'Pcs'}). {popupCurrentInCartQty > 0 ? `(Cart already has ${popupCurrentInCartQty})` : ''}</span>
                 </div>
               )}
 
@@ -2090,13 +2094,7 @@ export default function POS({
                     }`}
                   >
                     <Plus className="w-4 h-4 stroke-[3]" />
-                    <span>
-                      {isPopupOutOfStock
-                        ? 'Out of Stock'
-                        : isPopupQtyExceeded
-                          ? 'Exceeds Stock'
-                          : 'Add to Bill & Continue (Enter)'}
-                    </span>
+                    <span>Add to Bill & Continue (Enter)</span>
                   </button>
                 </div>
               </div>

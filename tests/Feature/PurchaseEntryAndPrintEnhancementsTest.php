@@ -233,4 +233,57 @@ class PurchaseEntryAndPrintEnhancementsTest extends TestCase
         $this->assertEquals('Purchase Bill', $txns[0]['type']);
         $this->assertEquals(12500.00, (float)$txns[0]['credit']);
     }
+
+    public function test_item_name_and_short_name_must_be_unique_per_tenant(): void
+    {
+        $createFirst = $this->postJson('/api/items', [
+            'name' => 'NCERT Hindi Class 10',
+            'short_name' => 'HIN10',
+            'price' => 150.00,
+        ]);
+        $createFirst->assertStatus(201);
+        $firstId = $createFirst->json('item.id');
+        $this->assertEquals('Pcs', $createFirst->json('item.unit'));
+
+        // Duplicate name (case-insensitive)
+        $dupName = $this->postJson('/api/items', [
+            'name' => 'ncert hindi class 10',
+            'short_name' => 'HIN10-NEW',
+            'price' => 160.00,
+        ]);
+        $dupName->assertStatus(422)->assertJsonValidationErrors(['name']);
+
+        // Duplicate short_name (case-insensitive)
+        $dupShort = $this->postJson('/api/items', [
+            'name' => 'NCERT Hindi Class 10 Vol 2',
+            'short_name' => 'hin10',
+            'price' => 160.00,
+        ]);
+        $dupShort->assertStatus(422)->assertJsonValidationErrors(['short_name']);
+
+        // Create second unique item
+        $createSecond = $this->postJson('/api/items', [
+            'name' => 'NCERT English Class 10',
+            'short_name' => 'ENG10',
+            'price' => 170.00,
+        ]);
+        $createSecond->assertStatus(201);
+        $secondId = $createSecond->json('item.id');
+
+        // Updating item with its own name and short_name should succeed
+        $selfUpdate = $this->putJson("/api/items/{$firstId}", [
+            'name' => 'NCERT Hindi Class 10',
+            'short_name' => 'HIN10',
+            'price' => 155.00,
+        ]);
+        $selfUpdate->assertStatus(200);
+
+        // Updating second item to collide with first item's name and short_name should fail
+        $conflictUpdate = $this->putJson("/api/items/{$secondId}", [
+            'name' => 'NCERT Hindi Class 10',
+            'short_name' => 'HIN10',
+            'price' => 175.00,
+        ]);
+        $conflictUpdate->assertStatus(422)->assertJsonValidationErrors(['name', 'short_name']);
+    }
 }
