@@ -46,7 +46,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-CXsikstA.js",
+    "file": "assets/app-B0zkyhNL.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -166,7 +166,7 @@
     ]
   },
   "resources/js/components/ChallanManager.jsx": {
-    "file": "assets/ChallanManager-DZ-pj-Gd.js",
+    "file": "assets/ChallanManager-_irEop7W.js",
     "name": "ChallanManager",
     "src": "resources/js/components/ChallanManager.jsx",
     "isDynamicEntry": true,
@@ -236,7 +236,7 @@
     ]
   },
   "resources/js/components/InventoryManager.jsx": {
-    "file": "assets/InventoryManager-KQk3RWTW.js",
+    "file": "assets/InventoryManager-8lPCDj-1.js",
     "name": "InventoryManager",
     "src": "resources/js/components/InventoryManager.jsx",
     "isDynamicEntry": true,
@@ -284,7 +284,7 @@
     ]
   },
   "resources/js/components/POS.jsx": {
-    "file": "assets/POS-BVZ-2guy.js",
+    "file": "assets/POS-DHug6Wyi.js",
     "name": "POS",
     "src": "resources/js/components/POS.jsx",
     "isDynamicEntry": true,
@@ -336,7 +336,7 @@
     ]
   },
   "resources/js/components/ReportsHub.jsx": {
-    "file": "assets/ReportsHub-DN2PLKXH.js",
+    "file": "assets/ReportsHub-CeBBQ6W6.js",
     "name": "ReportsHub",
     "src": "resources/js/components/ReportsHub.jsx",
     "isDynamicEntry": true,
@@ -367,7 +367,7 @@
     ]
   },
   "resources/js/components/StockMovementEntry.jsx": {
-    "file": "assets/StockMovementEntry-Cgg4UDlm.js",
+    "file": "assets/StockMovementEntry-DU5y-MSn.js",
     "name": "StockMovementEntry",
     "src": "resources/js/components/StockMovementEntry.jsx",
     "isDynamicEntry": true,

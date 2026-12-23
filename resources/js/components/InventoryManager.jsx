@@ -877,27 +877,29 @@ export default function InventoryManager({
                         }}
                       >
                         {/* Header Title Centered above the box */}
-                        <div
-                          style={{
-                            textAlign: 'center',
-                            fontWeight: 'bold',
-                            fontSize: '14px',
-                            letterSpacing: '0.1em',
-                            textTransform: 'uppercase',
-                            paddingBottom: '6px',
-                            color: '#000000',
-                            width: '100%',
-                            display: 'block'
-                          }}
-                          className="text-center font-bold text-sm tracking-widest uppercase pb-1 text-black"
-                        >
-                          {isStockIn
-                            ? 'STOCK INWARD RECEIPT (CONSIGNMENT)'
-                            : isTransfer
-                              ? 'STOCK TRANSFER CHALLAN (INTER-BRANCH)'
-                              : 'STOCK ISSUE CHALLAN'}
-                          {isMulti ? ` (PAGE ${page.pageNumber} OF ${page.totalPages})` : ''}
-                        </div>
+                        {(!isStockIn || page.isFirstPage) && (
+                          <div
+                            style={{
+                              textAlign: 'center',
+                              fontWeight: 'bold',
+                              fontSize: '14px',
+                              letterSpacing: '0.1em',
+                              textTransform: 'uppercase',
+                              paddingBottom: '6px',
+                              color: '#000000',
+                              width: '100%',
+                              display: 'block'
+                            }}
+                            className="text-center font-bold text-sm tracking-widest uppercase pb-1 text-black"
+                          >
+                            {isStockIn
+                              ? 'STOCK INWARD RECEIPT (CONSIGNMENT)'
+                              : isTransfer
+                                ? 'STOCK TRANSFER CHALLAN (INTER-BRANCH)'
+                                : 'STOCK ISSUE CHALLAN'}
+                            {isMulti ? ` (PAGE ${page.pageNumber} OF ${page.totalPages})` : ''}
+                          </div>
+                        )}
 
                         {/* Main Master Table with Black Border */}
                         <table
@@ -906,7 +908,8 @@ export default function InventoryManager({
                         >
                           <tbody>
                             {/* Row 1: Header (Store Info Left & Challan Meta Right) */}
-                            <tr>
+                            {(!isStockIn || page.isFirstPage) && (
+                              <tr>
                               {/* Left Store Info */}
                               <td
                                 style={{ width: '50%', verticalAlign: 'top', padding: '12px 14px', borderRight: '2px solid black', borderBottom: '2px solid black' }}
@@ -969,6 +972,7 @@ export default function InventoryManager({
                                 )}
                               </td>
                             </tr>
+                            )}
 
                             {/* Row 2: Items Table with Full Borders */}
                             <tr>

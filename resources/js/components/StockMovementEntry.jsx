@@ -454,8 +454,8 @@ export default function StockMovementEntry({
         <div className="flex items-center gap-3">
           <div
             className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs border ${isStockIn
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
-                : 'bg-sky-50 border-sky-200 text-sky-600'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+              : 'bg-sky-50 border-sky-200 text-sky-600'
               }`}
           >
             {isStockIn ? (
@@ -471,8 +471,8 @@ export default function StockMovementEntry({
               </h1>
               <span
                 className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full border ${isStockIn
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-sky-50 text-sky-700 border-sky-200'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-sky-50 text-sky-700 border-sky-200'
                   }`}
               >
                 {isStockIn ? 'Inward Inventory Entry' : 'Warehouse Transfer'}
@@ -796,8 +796,8 @@ export default function StockMovementEntry({
               type="submit"
               disabled={isSaving || formData.items.length === 0}
               className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-white font-black text-xs shadow-xs cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 ${isStockIn
-                  ? 'bg-emerald-600 hover:bg-emerald-500 focus:ring-emerald-500 ring-1 ring-emerald-400/50'
-                  : 'bg-sky-600 hover:bg-sky-500 focus:ring-sky-500 ring-1 ring-sky-400/50'
+                ? 'bg-emerald-600 hover:bg-emerald-500 focus:ring-emerald-500 ring-1 ring-emerald-400/50'
+                : 'bg-sky-600 hover:bg-sky-500 focus:ring-sky-500 ring-1 ring-sky-400/50'
                 } disabled:opacity-50`}
             >
               <CheckCircle2 className="w-4 h-4" />
@@ -856,6 +856,21 @@ export default function StockMovementEntry({
                   Product Name / Item Code *
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div className="relative sm:col-span-4">
+                    <input
+                      type="text"
+                      placeholder="Exact item code..."
+                      value={popupCodeSearchQuery}
+                      onChange={(e) => {
+                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
+                        setIsPopupDropdownOpen(true);
+                        setPopupHighlightedIndex(0);
+                      }}
+                      onFocus={() => setIsPopupDropdownOpen(true)}
+                      onKeyDown={handlePopupProductKeyDown}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono font-bold uppercase focus:bg-white focus:border-amber-400 outline-none"
+                    />
+                  </div>
                   <div className="relative sm:col-span-8">
                     <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
@@ -874,21 +889,7 @@ export default function StockMovementEntry({
                       className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-medium focus:bg-white focus:border-amber-400 outline-none"
                     />
                   </div>
-                  <div className="relative sm:col-span-4">
-                    <input
-                      type="text"
-                      placeholder="Exact item code..."
-                      value={popupCodeSearchQuery}
-                      onChange={(e) => {
-                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
-                        setIsPopupDropdownOpen(true);
-                        setPopupHighlightedIndex(0);
-                      }}
-                      onFocus={() => setIsPopupDropdownOpen(true)}
-                      onKeyDown={handlePopupProductKeyDown}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono font-bold uppercase focus:bg-white focus:border-amber-400 outline-none"
-                    />
-                  </div>
+
                 </div>
 
                 {isPopupDropdownOpen && popupFilteredProducts.length > 0 && (
@@ -908,8 +909,8 @@ export default function StockMovementEntry({
                           onMouseEnter={() => setPopupHighlightedIndex(idx)}
                           onClick={() => handleSelectProductInPopup(p)}
                           className={`px-3 py-2 rounded-xl text-xs flex items-center justify-between cursor-pointer transition-colors ${isHighlighted
-                              ? 'bg-amber-500 text-slate-950 font-bold'
-                              : 'text-slate-800 hover:bg-slate-100'
+                            ? 'bg-amber-500 text-slate-950 font-bold'
+                            : 'text-slate-800 hover:bg-slate-100'
                             }`}
                         >
                           <div>
@@ -1168,23 +1169,25 @@ export default function StockMovementEntry({
                         }}
                       >
                         {/* Header Title Centered above the box */}
-                        <div
-                          style={{
-                            textAlign: 'center',
-                            fontWeight: 'bold',
-                            fontSize: '14px',
-                            letterSpacing: '0.1em',
-                            textTransform: 'uppercase',
-                            paddingBottom: '6px',
-                            color: '#000000',
-                            width: '100%',
-                            display: 'block'
-                          }}
-                          className="text-center font-bold text-sm tracking-widest uppercase pb-1 text-black"
-                        >
-                          {isStockIn ? 'STOCK INWARD RECEIPT (CONSIGNMENT)' : 'STOCK TRANSFER CHALLAN (INTER-BRANCH)'}
-                          {isMulti ? ` (PAGE ${page.pageNumber} OF ${page.totalPages})` : ''}
-                        </div>
+                        {(!isStockIn || page.isFirstPage) && (
+                          <div
+                            style={{
+                              textAlign: 'center',
+                              fontWeight: 'bold',
+                              fontSize: '14px',
+                              letterSpacing: '0.1em',
+                              textTransform: 'uppercase',
+                              paddingBottom: '6px',
+                              color: '#000000',
+                              width: '100%',
+                              display: 'block'
+                            }}
+                            className="text-center font-bold text-sm tracking-widest uppercase pb-1 text-black"
+                          >
+                            {isStockIn ? 'STOCK INWARD RECEIPT (CONSIGNMENT)' : 'STOCK TRANSFER CHALLAN (INTER-BRANCH)'}
+                            {isMulti ? ` (PAGE ${page.pageNumber} OF ${page.totalPages})` : ''}
+                          </div>
+                        )}
 
                         {/* Main Master Table with Black Border */}
                         <table
@@ -1193,67 +1196,69 @@ export default function StockMovementEntry({
                         >
                           <tbody>
                             {/* Row 1: Header (Store Info Left & Challan Meta Right) */}
-                            <tr>
-                              {/* Left Store Info */}
-                              <td
-                                style={{ width: '50%', verticalAlign: 'top', padding: '12px 14px', borderRight: '2px solid black', borderBottom: '2px solid black' }}
-                                className="w-1/2 p-3 sm:p-4 align-top border-r-2 border-b-2 border-black text-center sm:text-left print-header-cell"
-                              >
-                                <h1 className="text-xl sm:text-2xl font-black uppercase text-[#1e3a8a] tracking-tight mb-1 text-center">
-                                  {storeName}
-                                </h1>
-                                <div className="space-y-0.5 text-[11px] sm:text-xs text-slate-800 text-center font-medium">
-                                  {storeAddress && <div dangerouslySetInnerHTML={{ __html: storeAddress }} />}
-                                  {storePhone && <div>Mobile No: {storePhone}</div>}
-                                  {storeGst && <div className="font-mono">GST No. {storeGst}</div>}
-                                  {storeEmail && <div>Email: {storeEmail}</div>}
-                                </div>
-                              </td>
+                            {(!isStockIn || page.isFirstPage) && (
+                              <tr>
+                                {/* Left Store Info */}
+                                <td
+                                  style={{ width: '50%', verticalAlign: 'top', padding: '12px 14px', borderRight: '2px solid black', borderBottom: '2px solid black' }}
+                                  className="w-1/2 p-3 sm:p-4 align-top border-r-2 border-b-2 border-black text-center sm:text-left print-header-cell"
+                                >
+                                  <h1 className="text-xl sm:text-2xl font-black uppercase text-[#1e3a8a] tracking-tight mb-1 text-center">
+                                    {storeName}
+                                  </h1>
+                                  <div className="space-y-0.5 text-[11px] sm:text-xs text-slate-800 text-center font-medium">
+                                    {storeAddress && <div dangerouslySetInnerHTML={{ __html: storeAddress }} />}
+                                    {storePhone && <div>Mobile No: {storePhone}</div>}
+                                    {storeGst && <div className="font-mono">GST No. {storeGst}</div>}
+                                    {storeEmail && <div>Email: {storeEmail}</div>}
+                                  </div>
+                                </td>
 
-                              {/* Right Challan Meta */}
-                              <td
-                                style={{ width: '50%', verticalAlign: 'top', padding: '12px 14px', borderBottom: '2px solid black' }}
-                                className="w-1/2 p-3 sm:p-4 align-top border-b-2 border-black text-xs space-y-1 print-header-cell"
-                              >
-                                <div className="flex items-center">
-                                  <span className="w-28 text-red-600 font-bold shrink-0">Challan No:-</span>
-                                  <span className="font-bold text-red-600 font-mono text-sm">{createdChallan.challan_no}</span>
-                                </div>
-                                <div className="flex items-center">
-                                  <span className="w-28 font-bold text-black shrink-0">Challan Date:-</span>
-                                  <span className="font-medium text-black font-mono">{formatDateDMY(createdChallan.challan_date || createdChallan.created_at)}</span>
-                                </div>
-                                {isMulti && (
+                                {/* Right Challan Meta */}
+                                <td
+                                  style={{ width: '50%', verticalAlign: 'top', padding: '12px 14px', borderBottom: '2px solid black' }}
+                                  className="w-1/2 p-3 sm:p-4 align-top border-b-2 border-black text-xs space-y-1 print-header-cell"
+                                >
                                   <div className="flex items-center">
-                                    <span className="w-28 font-bold text-black shrink-0">Page No:-</span>
-                                    <span className="font-bold text-black font-mono">{page.pageNumber} of {page.totalPages}</span>
+                                    <span className="w-28 text-red-600 font-bold shrink-0">Challan No:-</span>
+                                    <span className="font-bold text-red-600 font-mono text-sm">{createdChallan.challan_no}</span>
                                   </div>
-                                )}
-                                {isStockIn ? (
-                                  <div className="flex items-start">
-                                    <span className="w-28 font-bold text-black shrink-0">Publisher / Vendor:</span>
-                                    <span className="font-bold uppercase text-black">{createdChallan.party_name || 'Vendor Inward'}</span>
-                                  </div>
-                                ) : (
-                                  <>
-                                    <div className="flex items-start">
-                                      <span className="w-28 font-bold text-black shrink-0">Origin Godown:</span>
-                                      <span className="font-bold uppercase text-black">{sourceBranchName}</span>
-                                    </div>
-                                    <div className="flex items-start">
-                                      <span className="w-28 font-bold text-black shrink-0">Target Godown:</span>
-                                      <span className="font-bold uppercase text-black">{targetBranchName}</span>
-                                    </div>
-                                  </>
-                                )}
-                                {createdChallan.vehicle_no && (
                                   <div className="flex items-center">
-                                    <span className="w-28 font-bold text-slate-600 shrink-0">Transit / Vehicle:</span>
-                                    <span className="font-mono text-slate-900 font-semibold">{createdChallan.vehicle_no}</span>
+                                    <span className="w-28 font-bold text-black shrink-0">Challan Date:-</span>
+                                    <span className="font-medium text-black font-mono">{formatDateDMY(createdChallan.challan_date || createdChallan.created_at)}</span>
                                   </div>
-                                )}
-                              </td>
-                            </tr>
+                                  {isMulti && (
+                                    <div className="flex items-center">
+                                      <span className="w-28 font-bold text-black shrink-0">Page No:-</span>
+                                      <span className="font-bold text-black font-mono">{page.pageNumber} of {page.totalPages}</span>
+                                    </div>
+                                  )}
+                                  {isStockIn ? (
+                                    <div className="flex items-start">
+                                      <span className="w-28 font-bold text-black shrink-0">Publisher / Vendor:</span>
+                                      <span className="font-bold uppercase text-black">{createdChallan.party_name || 'Vendor Inward'}</span>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <div className="flex items-start">
+                                        <span className="w-28 font-bold text-black shrink-0">Origin Godown:</span>
+                                        <span className="font-bold uppercase text-black">{sourceBranchName}</span>
+                                      </div>
+                                      <div className="flex items-start">
+                                        <span className="w-28 font-bold text-black shrink-0">Target Godown:</span>
+                                        <span className="font-bold uppercase text-black">{targetBranchName}</span>
+                                      </div>
+                                    </>
+                                  )}
+                                  {createdChallan.vehicle_no && (
+                                    <div className="flex items-center">
+                                      <span className="w-28 font-bold text-slate-600 shrink-0">Transit / Vehicle:</span>
+                                      <span className="font-mono text-slate-900 font-semibold">{createdChallan.vehicle_no}</span>
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            )}
 
                             {/* Row 2: Items Table with Full Borders */}
                             <tr>

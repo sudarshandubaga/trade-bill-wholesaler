@@ -33,7 +33,7 @@ export default function POS({
   onClearPreselectedCustomer,
   categories: categoriesList = [],
   isInvoiceModalOpen = false,
-  addToast = () => {}
+  addToast = () => { }
 }) {
   const currency = tenant?.currency || '₹';
 
@@ -996,8 +996,8 @@ export default function POS({
                           onClick={() => handleSelectCustomer(opt)}
                           onMouseEnter={() => setHighlightedCustomerIndex(idx)}
                           className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${isHighlighted
-                              ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 ring-1 ring-amber-400/30'
-                              : 'hover:bg-slate-50 text-slate-800'
+                            ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 ring-1 ring-amber-400/30'
+                            : 'hover:bg-slate-50 text-slate-800'
                             }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
@@ -1176,11 +1176,10 @@ export default function POS({
                             <span className="text-slate-400 font-mono">
                               Unit: {item?.unit || 'Pcs'}
                             </span>
-                            <span className={`text-[10px] font-mono px-1 py-0.2 rounded border font-semibold ${
-                              Number(item?.stock_quantity ?? 0) > 0
+                            <span className={`text-[10px] font-mono px-1 py-0.2 rounded border font-semibold ${Number(item?.stock_quantity ?? 0) > 0
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-rose-50 text-rose-700 border-rose-200'
-                            }`}>
+                              }`}>
                               Stock: {item?.stock_quantity ?? 0}
                             </span>
 
@@ -1429,8 +1428,8 @@ export default function POS({
                     type="button"
                     onClick={() => setPaymentMethod(m.id)}
                     className={`flex flex-col items-center justify-center p-1.5 rounded-xl border text-[10px] font-bold transition-all cursor-pointer ${isSelected
-                        ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs font-black'
-                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs font-black'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                       }`}
                   >
                     <Icon className="w-3.5 h-3.5 mb-0.5" />
@@ -1508,8 +1507,8 @@ export default function POS({
             onClick={handleCheckout}
             disabled={cart.length === 0 || isProcessingSale}
             className={`complete-sale-btn w-full py-2.5 sm:py-3 rounded-xl font-black text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer shrink-0 mt-auto focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${cart.length === 0 || isProcessingSale
-                ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-200 shadow-none'
-                : 'bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-amber-500/25 ring-1 ring-amber-300/60 transform hover:-translate-y-0.5 active:translate-y-0'
+              ? 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-200 shadow-none'
+              : 'bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-amber-500/25 ring-1 ring-amber-300/60 transform hover:-translate-y-0.5 active:translate-y-0'
               }`}
           >
             {isProcessingSale ? (
@@ -1794,6 +1793,39 @@ export default function POS({
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div className="relative sm:col-span-4">
+                    <input
+                      ref={popupCodeSearchInputRef}
+                      type="text"
+                      value={popupCodeSearchQuery}
+                      onChange={(e) => {
+                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
+                        setIsPopupProductDropdownOpen(true);
+                        setPopupHighlightedProductIndex(0);
+                      }}
+                      onFocus={(e) => {
+                        e.target.select();
+                        setIsPopupProductDropdownOpen(true);
+                      }}
+                      onKeyDown={handlePopupProductKeyDown}
+                      placeholder="Exact short code..."
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pr-7 py-2 text-xs font-mono font-bold uppercase text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
+                    />
+                    {popupCodeSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPopupCodeSearchQuery('');
+                          setPopupSelectedProduct(null);
+                          setIsPopupProductDropdownOpen(true);
+                          popupCodeSearchInputRef.current?.focus();
+                        }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                   <div className="relative sm:col-span-8">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
@@ -1829,39 +1861,7 @@ export default function POS({
                     )}
                   </div>
 
-                  <div className="relative sm:col-span-4">
-                    <input
-                      ref={popupCodeSearchInputRef}
-                      type="text"
-                      value={popupCodeSearchQuery}
-                      onChange={(e) => {
-                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
-                        setIsPopupProductDropdownOpen(true);
-                        setPopupHighlightedProductIndex(0);
-                      }}
-                      onFocus={(e) => {
-                        e.target.select();
-                        setIsPopupProductDropdownOpen(true);
-                      }}
-                      onKeyDown={handlePopupProductKeyDown}
-                      placeholder="Exact short code..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pr-7 py-2 text-xs font-mono font-bold uppercase text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
-                    />
-                    {popupCodeSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPopupCodeSearchQuery('');
-                          setPopupSelectedProduct(null);
-                          setIsPopupProductDropdownOpen(true);
-                          popupCodeSearchInputRef.current?.focus();
-                        }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
+
                 </div>
 
                 {/* Dropdown Results */}
@@ -1878,21 +1878,19 @@ export default function POS({
                           ref={(el) => (popupItemRefs.current[idx] = el)}
                           onClick={() => handlePopupSelectProduct(p)}
                           onMouseEnter={() => setPopupHighlightedProductIndex(idx)}
-                          className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${
-                            isHighlighted
+                          className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer ${isHighlighted
                               ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 ring-1 ring-amber-400/40'
                               : isOutOfStock
                                 ? 'hover:bg-rose-50/70 text-slate-700'
                                 : 'hover:bg-slate-50 text-slate-800'
-                          }`}
+                            }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className={`text-xs truncate ${
-                                isHighlighted
+                              <span className={`text-xs truncate ${isHighlighted
                                   ? 'font-black text-amber-950'
                                   : 'font-bold text-slate-900'
-                              }`}>
+                                }`}>
                                 {p.name}
                               </span>
                               {(p.short_name || p.sku || p.code) && (
@@ -1991,11 +1989,10 @@ export default function POS({
                         handleCloseAddProductModal();
                       }
                     }}
-                    className={`w-full border rounded-xl px-3 py-2 text-xs font-mono font-black focus:outline-none focus:ring-1 ${
-                      isPopupOutOfStock || isPopupQtyExceeded
+                    className={`w-full border rounded-xl px-3 py-2 text-xs font-mono font-black focus:outline-none focus:ring-1 ${isPopupOutOfStock || isPopupQtyExceeded
                         ? 'bg-amber-50 border-amber-300 text-amber-900 focus:border-amber-500 focus:ring-amber-400/20'
                         : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-amber-500 focus:bg-white focus:ring-amber-500/20'
-                    }`}
+                      }`}
                     placeholder="1"
                     title="Enter quantity (Press Enter to move to Discount %)"
                   />
@@ -2087,11 +2084,10 @@ export default function POS({
                   <button
                     type="submit"
                     disabled={!canAddFromPopup}
-                    className={`px-5 py-2.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer ${
-                      canAddFromPopup
+                    className={`px-5 py-2.5 rounded-xl font-black text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer ${canAddFromPopup
                         ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20 ring-1 ring-amber-300'
                         : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                    }`}
+                      }`}
                   >
                     <Plus className="w-4 h-4 stroke-[3]" />
                     <span>Add to Bill & Continue (Enter)</span>
