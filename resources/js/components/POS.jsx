@@ -504,15 +504,21 @@ export default function POS({
   const popupDropdownRef = useRef(null);
   const popupItemRefs = useRef([]);
 
+  const isShortCodeFirst = tenant?.search_priority === 'short_code';
+
   // Auto focus product search input when Add Product popup opens
   useEffect(() => {
     if (isAddProductModalOpen) {
       const timer = setTimeout(() => {
-        popupProductSearchInputRef.current?.focus();
-      }, 60);
+        if (isShortCodeFirst) {
+          popupCodeSearchInputRef.current?.focus();
+        } else {
+          popupProductSearchInputRef.current?.focus();
+        }
+      }, 80);
       return () => clearTimeout(timer);
     }
-  }, [isAddProductModalOpen]);
+  }, [isAddProductModalOpen, isShortCodeFirst]);
 
   // Close popup product dropdown when clicking outside
   useEffect(() => {
@@ -605,7 +611,7 @@ export default function POS({
     return itemList.filter((it) => {
       if (it.is_active === false) return false;
       const itemCode = String(it.short_name || it.sku || it.code || '').trim().toLowerCase();
-      const matchName = !q || String(it.name || '').toLowerCase().startsWith(q) || itemCode === q;
+      const matchName = !q || String(it.name || '').toLowerCase().includes(q) || itemCode === q;
       const matchCode = !codeQ || itemCode === codeQ;
       return matchName && matchCode;
     }).slice(0, 40);
@@ -686,7 +692,11 @@ export default function POS({
     }
     if (!popupSelectedProduct) {
       setIsPopupProductDropdownOpen(true);
-      popupProductSearchInputRef.current?.focus();
+      if (isShortCodeFirst) {
+        popupCodeSearchInputRef.current?.focus();
+      } else {
+        popupProductSearchInputRef.current?.focus();
+      }
       return;
     }
 
@@ -755,7 +765,11 @@ export default function POS({
     // Add Product popup remains OPEN as requested by user.
     // Focus automatically returns to product search for seamless consecutive entries!
     setTimeout(() => {
-      popupProductSearchInputRef.current?.focus();
+      if (isShortCodeFirst) {
+        popupCodeSearchInputRef.current?.focus();
+      } else {
+        popupProductSearchInputRef.current?.focus();
+      }
     }, 50);
   };
 
@@ -1792,77 +1806,98 @@ export default function POS({
                   <span className="text-[10px] text-slate-400 font-mono">Type & use ↑ / ↓ & Enter</span>
                 </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                  <div className="relative sm:col-span-4">
-                    <input
-                      ref={popupCodeSearchInputRef}
-                      type="text"
-                      value={popupCodeSearchQuery}
-                      onChange={(e) => {
-                        setPopupCodeSearchQuery(e.target.value.toUpperCase());
-                        setIsPopupProductDropdownOpen(true);
-                        setPopupHighlightedProductIndex(0);
-                      }}
-                      onFocus={(e) => {
-                        e.target.select();
-                        setIsPopupProductDropdownOpen(true);
-                      }}
-                      onKeyDown={handlePopupProductKeyDown}
-                      placeholder="Exact short code..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pr-7 py-2 text-xs font-mono font-bold uppercase text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
-                    />
-                    {popupCodeSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPopupCodeSearchQuery('');
-                          setPopupSelectedProduct(null);
+                {(() => {
+                  const codeField = (
+                    <div key="code-search" className="relative sm:col-span-4">
+                      <input
+                        ref={popupCodeSearchInputRef}
+                        type="text"
+                        autoFocus={isShortCodeFirst}
+                        value={popupCodeSearchQuery}
+                        onChange={(e) => {
+                          setPopupCodeSearchQuery(e.target.value.toUpperCase());
                           setIsPopupProductDropdownOpen(true);
-                          popupCodeSearchInputRef.current?.focus();
+                          setPopupHighlightedProductIndex(0);
                         }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                  <div className="relative sm:col-span-8">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      ref={popupProductSearchInputRef}
-                      type="text"
-                      value={popupProductSearchQuery}
-                      onChange={(e) => {
-                        setPopupProductSearchQuery(e.target.value);
-                        setIsPopupProductDropdownOpen(true);
-                        setPopupHighlightedProductIndex(0);
-                      }}
-                      onFocus={(e) => {
-                        e.target.select();
-                        setIsPopupProductDropdownOpen(true);
-                      }}
-                      onKeyDown={handlePopupProductKeyDown}
-                      placeholder="Search product by name..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-9 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
-                    />
-                    {popupProductSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPopupProductSearchQuery('');
-                          setPopupSelectedProduct(null);
+                        onFocus={(e) => {
+                          e.target.select();
                           setIsPopupProductDropdownOpen(true);
-                          popupProductSearchInputRef.current?.focus();
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
+                        onKeyDown={handlePopupProductKeyDown}
+                        placeholder="Exact short code..."
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 pr-7 py-2 text-xs font-mono font-bold uppercase text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
+                      />
+                      {popupCodeSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPopupCodeSearchQuery('');
+                            setPopupSelectedProduct(null);
+                            setIsPopupProductDropdownOpen(true);
+                            popupCodeSearchInputRef.current?.focus();
+                          }}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
 
+                  const nameField = (
+                    <div key="name-search" className="relative sm:col-span-8">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        ref={popupProductSearchInputRef}
+                        type="text"
+                        autoFocus={!isShortCodeFirst}
+                        value={popupProductSearchQuery}
+                        onChange={(e) => {
+                          setPopupProductSearchQuery(e.target.value);
+                          setIsPopupProductDropdownOpen(true);
+                          setPopupHighlightedProductIndex(0);
+                        }}
+                        onFocus={(e) => {
+                          e.target.select();
+                          setIsPopupProductDropdownOpen(true);
+                        }}
+                        onKeyDown={handlePopupProductKeyDown}
+                        placeholder="Search product by name..."
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-9 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white focus:ring-1 focus:ring-amber-500/20"
+                      />
+                      {popupProductSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPopupProductSearchQuery('');
+                            setPopupSelectedProduct(null);
+                            setIsPopupProductDropdownOpen(true);
+                            popupProductSearchInputRef.current?.focus();
+                          }}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
 
-                </div>
+                  return (
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                      {isShortCodeFirst ? (
+                        <>
+                          {codeField}
+                          {nameField}
+                        </>
+                      ) : (
+                        <>
+                          {nameField}
+                          {codeField}
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Dropdown Results */}
                 {isPopupProductDropdownOpen && (

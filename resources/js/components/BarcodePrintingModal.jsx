@@ -40,7 +40,7 @@ export default function BarcodePrintingModal({
   const filteredItems = itemList.filter(
     (i) =>
       !term ||
-      String(i.name || '').toLowerCase().startsWith(term) ||
+      String(i.name || '').toLowerCase().includes(term) ||
       String(i.short_name || '').toLowerCase().startsWith(term) ||
       String(i.barcode || '').toLowerCase().startsWith(term)
   );

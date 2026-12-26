@@ -184,15 +184,19 @@ export default function AccountManager({
 
     try {
       setIsSaving(true);
-      if (editingCustomer) {
-        await axios.put(`/api/customers/${editingCustomer.id}`, customerFormData);
+      let savedCustomer = null;
+      const isEdit = Boolean(editingCustomer);
+      if (isEdit) {
+        const res = await axios.put(`/api/customers/${editingCustomer.id}`, customerFormData);
+        savedCustomer = res.data?.customer || null;
         addToast('Customer details updated', 'success');
       } else {
-        await axios.post('/api/customers', customerFormData);
+        const res = await axios.post('/api/customers', customerFormData);
+        savedCustomer = res.data?.customer || null;
         addToast('Customer registered successfully', 'success');
       }
       setIsCustomerModalOpen(false);
-      onCustomerUpdated();
+      await onCustomerUpdated(savedCustomer, isEdit);
     } catch (err) {
       addToast(err.response?.data?.message || 'Error saving customer', 'error');
     } finally {

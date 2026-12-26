@@ -1,0 +1,1 @@
+import{j as t}from"./vendor-react-Czwti3eG.js";import o from"./InventoryManager-CJPKOB4K.js";import"./vendor-7OC5HNn7.js";import"./vendor-axios-BCn5QfZZ.js";import"./SearchableSelect-BnLoxK97.js";import"./printHelper-BiKEeszL.js";import"./dateHelper-XnaH8f0u.js";import"./usePagination-D-omlAps.js";function u(r){return t.jsx(o,{...r})}export{u as default};

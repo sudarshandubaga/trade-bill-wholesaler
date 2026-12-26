@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CreditDebitNote;
 use App\Models\Customer;
+use App\Models\Sale;
 use App\Models\Tenant;
+use App\Models\Voucher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,7 +41,49 @@ class CustomerController extends Controller
             });
         }
 
-        $customers = $query->get();
+        $customers = $query
+            ->withSum('sales as total_sales_amount', 'total_amount')
+            ->get();
+
+        $receiptSums = Voucher::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('type', 'receipt')
+            ->selectRaw('party_id, SUM(amount) as total')
+            ->groupBy('party_id')
+            ->pluck('total', 'party_id');
+
+        $paymentSums = Voucher::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('type', 'payment')
+            ->selectRaw('party_id, SUM(amount) as total')
+            ->groupBy('party_id')
+            ->pluck('total', 'party_id');
+
+        $creditNoteSums = CreditDebitNote::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('type', 'credit_note')
+            ->selectRaw('party_id, SUM(total_amount) as total')
+            ->groupBy('party_id')
+            ->pluck('total', 'party_id');
+
+        $debitNoteSums = CreditDebitNote::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('type', 'debit_note')
+            ->selectRaw('party_id, SUM(total_amount) as total')
+            ->groupBy('party_id')
+            ->pluck('total', 'party_id');
+
+        $customers->each(function ($c) use ($receiptSums, $paymentSums, $creditNoteSums, $debitNoteSums) {
+            $c->current_balance = round(
+                (float) $c->opening_balance
+                + (float) ($c->total_sales_amount ?? 0)
+                + (float) ($paymentSums[$c->id] ?? 0)
+                + (float) ($debitNoteSums[$c->id] ?? 0)
+                - (float) ($receiptSums[$c->id] ?? 0)
+                - (float) ($creditNoteSums[$c->id] ?? 0),
+                2
+            );
+        });
 
         return response()->json($customers);
     }
@@ -83,7 +128,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'message' => 'Customer created successfully',
-            'customer' => $customer,
+            'customer' => $customer->loadCount('sales'),
         ], 201);
     }
 
@@ -109,6 +154,43 @@ class CustomerController extends Controller
             'vehicle_model' => 'nullable|string|max:100',
         ]);
 
+        $newOpening = array_key_exists('opening_balance', $validated) && $validated['opening_balance'] !== null
+            ? (float) $validated['opening_balance']
+            : (float) $customer->opening_balance;
+
+        $salesTotal = (float) Sale::where('tenant_id', $tenant->id)
+            ->where('customer_id', $customer->id)
+            ->sum('total_amount');
+        $receiptTotal = (float) Voucher::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('party_id', $customer->id)
+            ->where('type', 'receipt')
+            ->sum('amount');
+        $paymentTotal = (float) Voucher::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('party_id', $customer->id)
+            ->where('type', 'payment')
+            ->sum('amount');
+        $creditNoteTotal = (float) CreditDebitNote::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('party_id', $customer->id)
+            ->where('type', 'credit_note')
+            ->sum('total_amount');
+        $debitNoteTotal = (float) CreditDebitNote::where('tenant_id', $tenant->id)
+            ->where('party_type', 'customer')
+            ->where('party_id', $customer->id)
+            ->where('type', 'debit_note')
+            ->sum('total_amount');
+
+        $computedBalance = round(
+            $newOpening + $salesTotal + $paymentTotal + $debitNoteTotal - $receiptTotal - $creditNoteTotal,
+            2
+        );
+
+        $newCurrentBalance = array_key_exists('current_balance', $validated) && $validated['current_balance'] !== null
+            ? (float) $validated['current_balance']
+            : $computedBalance;
+
         $customer->update([
             'name' => $validated['name'],
             'mobile_no' => $validated['mobile_no'] ?? null,
@@ -117,15 +199,15 @@ class CustomerController extends Controller
             'state' => $validated['state'] ?? null,
             'city' => $validated['city'] ?? null,
             'address' => $validated['address'] ?? null,
-            'opening_balance' => $validated['opening_balance'] ?? $customer->opening_balance,
-            'current_balance' => $validated['current_balance'] ?? $customer->current_balance,
+            'opening_balance' => $newOpening,
+            'current_balance' => $newCurrentBalance,
             'vehicle_no' => $validated['vehicle_no'] ?? null,
             'vehicle_model' => $validated['vehicle_model'] ?? null,
         ]);
 
         return response()->json([
             'message' => 'Customer updated successfully',
-            'customer' => $customer,
+            'customer' => $customer->fresh()->loadCount('sales'),
         ]);
     }
 

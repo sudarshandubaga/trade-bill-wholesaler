@@ -73,7 +73,7 @@ export default function BulkBarcodeModal({
     const term = searchTerm.toLowerCase().trim();
     const matchSearch =
       !term ||
-      String(it.name || '').toLowerCase().startsWith(term) ||
+      String(it.name || '').toLowerCase().includes(term) ||
       String(it.short_name || '').toLowerCase().startsWith(term) ||
       String(it.barcode || '').toLowerCase().startsWith(term);
     const matchMissing = filterMissingOnly ? !it.barcode : true;

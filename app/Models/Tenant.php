@@ -20,6 +20,8 @@ class Tenant extends Authenticatable
         'phone',
         'address',
         'gst_number',
+        'payment_qr_code',
+        'search_priority',
         'currency',
         'point_percentage',
         'subscription_plan',

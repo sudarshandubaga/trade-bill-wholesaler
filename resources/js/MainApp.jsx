@@ -199,6 +199,7 @@ export default function MainApp() {
   const [forgotPasswordModalOpen, setForgotPasswordModalOpen] = useState(false);
   const [subscriptionModalOpen, setSubscriptionModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [preselectedLedgerParty, setPreselectedLedgerParty] = useState(null);
 
   // Loading indicators
   const [isProcessingSale, setIsProcessingSale] = useState(false);
@@ -725,9 +726,28 @@ export default function MainApp() {
   };
 
   const handleOpenPartyLedger = (partyType, partyId) => {
+    setPreselectedLedgerParty({ type: partyType || 'customer', id: partyId });
     setReportSubTab('ledger');
     setCurrentTab('reports');
   };
+
+  const handleCustomerUpdated = useCallback(async (savedCustomer = null, isEdit = false) => {
+    if (savedCustomer && savedCustomer.id) {
+      setCustomers((prev) => {
+        const list = Array.isArray(prev) ? prev : [];
+        if (isEdit) {
+          return list.map((c) => (String(c.id) === String(savedCustomer.id) ? savedCustomer : c));
+        }
+        return [savedCustomer, ...list];
+      });
+    }
+    try {
+      const custRes = await axios.get('/api/customers', { params: { _t: Date.now() } });
+      setCustomers(Array.isArray(custRes.data) ? custRes.data : (custRes.data?.customers || []));
+    } catch (_) {
+      await fetchData();
+    }
+  }, [fetchData]);
 
   // Auth Operations
   const handleLogin = async (credentials) => {
@@ -1100,7 +1120,7 @@ export default function MainApp() {
                 customers={customers}
                 suppliers={suppliers}
                 tenant={tenant}
-                onCustomerUpdated={fetchData}
+                onCustomerUpdated={handleCustomerUpdated}
                 onSupplierUpdated={fetchData}
                 onSelectCustomerForBill={handleBillCustomer}
                 onOpenLedger={handleOpenPartyLedger}
@@ -1349,6 +1369,7 @@ export default function MainApp() {
             {currentTab === 'reports' && (
               <ReportsHub
                 initialSubTab={reportSubTab}
+                initialLedgerParty={preselectedLedgerParty}
                 branches={branches}
                 customers={customers}
                 suppliers={suppliers}

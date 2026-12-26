@@ -103,6 +103,8 @@ class TenantController extends Controller
             'phone' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:500',
             'gst_number' => 'nullable|string|max:50',
+            'payment_qr_code' => 'nullable|string',
+            'search_priority' => 'nullable|in:name,short_code',
             'currency' => 'nullable|string|max:10',
             'point_percentage' => 'nullable|numeric|min:0|max:100',
         ]);
@@ -112,6 +114,8 @@ class TenantController extends Controller
             'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
             'gst_number' => !empty($validated['gst_number']) ? strtoupper(trim($validated['gst_number'])) : null,
+            'payment_qr_code' => array_key_exists('payment_qr_code', $validated) ? ($validated['payment_qr_code'] ?: null) : $tenant->payment_qr_code,
+            'search_priority' => $validated['search_priority'] ?? $tenant->search_priority ?? 'name',
             'currency' => $validated['currency'] ?? '₹',
             'point_percentage' => isset($validated['point_percentage']) ? (float)$validated['point_percentage'] : 0.00,
         ]);

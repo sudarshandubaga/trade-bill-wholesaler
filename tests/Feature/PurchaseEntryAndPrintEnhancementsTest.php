@@ -108,11 +108,14 @@ class PurchaseEntryAndPrintEnhancementsTest extends TestCase
 
     public function test_can_update_store_settings_with_gst_number_and_html_address(): void
     {
+        $sampleQr = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
         $response = $this->putJson('/api/settings', [
             'name' => 'MAA SHARDA TEXTBOOK DEPOT',
             'phone' => '9431234567',
             'address' => 'Shop #12, Market Complex<br />Near Clock Tower<br /><strong>Patna - 800001</strong>',
             'gst_number' => '10AABCT9988H1Z2',
+            'payment_qr_code' => $sampleQr,
             'currency' => '₹',
         ]);
 
@@ -122,6 +125,7 @@ class PurchaseEntryAndPrintEnhancementsTest extends TestCase
         $this->assertEquals('10AABCT9988H1Z2', $this->tenant->gst_number);
         $this->assertEquals('MAA SHARDA TEXTBOOK DEPOT', $this->tenant->name);
         $this->assertStringContainsString('<br />', $this->tenant->address);
+        $this->assertEquals($sampleQr, $this->tenant->payment_qr_code);
     }
 
     public function test_item_search_matches_by_short_name(): void
@@ -285,5 +289,30 @@ class PurchaseEntryAndPrintEnhancementsTest extends TestCase
             'price' => 175.00,
         ]);
         $conflictUpdate->assertStatus(422)->assertJsonValidationErrors(['name', 'short_name']);
+    }
+
+    public function test_updating_customer_opening_balance_updates_current_balance(): void
+    {
+        $createRes = $this->postJson('/api/customers', [
+            'name' => 'Balance Test Customer',
+            'opening_balance' => 0,
+        ]);
+        $createRes->assertStatus(201);
+        $customerId = $createRes->json('customer.id');
+
+        $updateRes = $this->putJson("/api/customers/{$customerId}", [
+            'name' => 'Balance Test Customer',
+            'opening_balance' => 1000,
+        ]);
+        $updateRes->assertStatus(200);
+        $this->assertEquals(1000.00, (float) $updateRes->json('customer.opening_balance'));
+        $this->assertEquals(1000.00, (float) $updateRes->json('customer.current_balance'));
+
+        // Also verify GET /api/customers reflects the exact computed current_balance
+        $listRes = $this->getJson('/api/customers');
+        $listRes->assertStatus(200);
+        $found = collect($listRes->json())->firstWhere('id', $customerId);
+        $this->assertNotNull($found);
+        $this->assertEquals(1000.00, (float) $found['current_balance']);
     }
 }

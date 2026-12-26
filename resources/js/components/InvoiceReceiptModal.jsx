@@ -94,6 +94,7 @@ export default function InvoiceReceiptModal({ sale, tenant, customers = [], onCl
   const storeName = tenant?.name || sale.branch?.name || '';
   const storeAddress = tenant?.address || sale.branch?.address || '';
   const storePhone = tenant?.phone || sale.branch?.phone || '';
+  const storeQr = tenant?.payment_qr_code || '';
   const storeGst = tenant?.gst_number || tenant?.tax_number || tenant?.gstin || '';
   const storeEmail = tenant?.email || sale.branch?.email || '';
 
@@ -568,6 +569,17 @@ export default function InvoiceReceiptModal({ sale, tenant, customers = [], onCl
                       <span className="text-red-600 font-black text-sm tracking-wider">TAX FREE</span>
                     </div>
                   </div>
+
+                  {/* Payment QR Code centered at bottom of invoice */}
+                  {isLast && storeQr && (
+                    <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', width: '100%' }}>
+                      <img
+                        src={storeQr}
+                        alt="Payment QR Code"
+                        style={{ width: '450px', maxWidth: '100%', height: 'auto', objectFit: 'contain', display: 'block', margin: '0 auto' }}
+                      />
+                    </div>
+                  )}
                 </div>
               </React.Fragment>
             );

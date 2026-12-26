@@ -77,7 +77,7 @@ export default function SearchableSelect({
     return normalizedOptions.filter((opt) => {
       if (searchMode === 'prefix') {
         const cleanSub = String(opt.sublabel || '').replace(/^code:\s*/i, '').toLowerCase();
-        const matchLabel = String(opt.label || '').toLowerCase().startsWith(q);
+        const matchLabel = String(opt.label || '').toLowerCase().includes(q);
         const matchSub = cleanSub.startsWith(q);
         const matchCode = String(opt.short_name || opt.code || '').toLowerCase().startsWith(q);
         const matchVal = String(opt.value || '').toLowerCase().startsWith(q);

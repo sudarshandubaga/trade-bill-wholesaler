@@ -110,6 +110,15 @@ class SupplierController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
+        $oldOpening = (float) $supplier->opening_balance;
+        $newOpening = array_key_exists('opening_balance', $validated) && $validated['opening_balance'] !== null
+            ? (float) $validated['opening_balance']
+            : $oldOpening;
+        $openingDelta = $newOpening - $oldOpening;
+        $newCurrentBalance = array_key_exists('current_balance', $validated) && $validated['current_balance'] !== null
+            ? (float) $validated['current_balance']
+            : ((float) $supplier->current_balance + $openingDelta);
+
         $supplier->update([
             'name' => $validated['name'],
             'company_name' => $validated['company_name'] ?? null,
@@ -119,8 +128,8 @@ class SupplierController extends Controller
             'state' => $validated['state'] ?? null,
             'city' => $validated['city'] ?? null,
             'address' => $validated['address'] ?? null,
-            'opening_balance' => $validated['opening_balance'] ?? $supplier->opening_balance,
-            'current_balance' => $validated['current_balance'] ?? $supplier->current_balance,
+            'opening_balance' => $newOpening,
+            'current_balance' => $newCurrentBalance,
             'is_active' => $validated['is_active'] ?? true,
         ]);
 

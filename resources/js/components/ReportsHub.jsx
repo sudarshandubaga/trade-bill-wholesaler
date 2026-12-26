@@ -38,6 +38,7 @@ const InventoryManager = lazy(() => import('./InventoryManager'));
 
 export default function ReportsHub({
   initialSubTab = 'sale', // 'sale', 'daybook', 'cashbook', 'bank', 'stock', 'ledger', 'credit_notes', 'debit_notes', 'stock_in', 'stock_transfer'
+  initialLedgerParty = null,
   branches = [],
   customers = [],
   suppliers = [],
@@ -137,7 +138,7 @@ export default function ReportsHub({
       const payMode = String(s.payment_method || '').toLowerCase();
       const totalAmt = String(s.total_amount || '');
       const itemsMatch = (s.items || []).some(
-        (it) => String(it.item_name || it.item?.name || '').toLowerCase().startsWith(term)
+        (it) => String(it.item_name || it.item?.name || '').toLowerCase().includes(term)
       );
       return (
         invNo.includes(term) ||
@@ -160,7 +161,7 @@ export default function ReportsHub({
       const brand = String(it.brand || '').toLowerCase();
       const hsn = String(it.hsn_sac || '').toLowerCase();
       return (
-        name.startsWith(term) ||
+        name.includes(term) ||
         code.startsWith(term) ||
         brand.startsWith(term) ||
         hsn.startsWith(term)
@@ -177,8 +178,15 @@ export default function ReportsHub({
   const stockPagination = usePagination(filteredStockItems, 25, [stockSearchTerm]);
 
   // Ledger party selection
-  const [ledgerPartyType, setLedgerPartyType] = useState('customer'); // 'customer' or 'supplier'
-  const [ledgerPartyId, setLedgerPartyId] = useState(customerList[0]?.id || '');
+  const [ledgerPartyType, setLedgerPartyType] = useState(initialLedgerParty?.type || 'customer'); // 'customer' or 'supplier'
+  const [ledgerPartyId, setLedgerPartyId] = useState(initialLedgerParty?.id || customerList[0]?.id || '');
+
+  useEffect(() => {
+    if (initialLedgerParty?.id) {
+      setLedgerPartyType(initialLedgerParty.type || 'customer');
+      setLedgerPartyId(initialLedgerParty.id);
+    }
+  }, [initialLedgerParty]);
 
   // Dump Modal state
   const [isDumpModalOpen, setIsDumpModalOpen] = useState(false);

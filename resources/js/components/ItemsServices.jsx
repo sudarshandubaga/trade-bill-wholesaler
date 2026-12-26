@@ -32,6 +32,7 @@ export default function ItemsServices({
   addToast = () => { }
 }) {
   const currency = tenant?.currency || '₹';
+  const isShortCodeFirst = tenant?.search_priority === 'short_code';
 
   const [searchTerm, setSearchTerm] = useState('');
   const [codeSearchTerm, setCodeSearchTerm] = useState('');
@@ -44,6 +45,19 @@ export default function ItemsServices({
   const [recentlyAddedItem, setRecentlyAddedItem] = useState(null);
   const nameInputRef = useRef(null);
   const skuInputRef = useRef(null);
+  const nameSearchInputRef = useRef(null);
+  const codeSearchInputRef = useRef(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (isShortCodeFirst) {
+        codeSearchInputRef.current?.focus();
+      } else {
+        nameSearchInputRef.current?.focus();
+      }
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [isShortCodeFirst]);
   const categoryTriggerRef = useRef(null);
   const priceInputRef = useRef(null);
   const unitInputRef = useRef(null);
@@ -124,7 +138,7 @@ export default function ItemsServices({
     return itemList.filter((it) => {
       const matchName =
         !nameTerm ||
-        (it.name && it.name.toLowerCase().startsWith(nameTerm));
+        (it.name && it.name.toLowerCase().includes(nameTerm));
 
       const matchCode =
         !codeTerm ||
@@ -354,29 +368,47 @@ export default function ItemsServices({
       {/* Filters Bar */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Search by Item Name */}
-          <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by item name..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-amber-400 outline-none transition-colors"
-            />
-          </div>
+          {(() => {
+            const nameField = (
+              <div key="name-search" className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  ref={nameSearchInputRef}
+                  type="text"
+                  placeholder="Search by item name..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-amber-400 outline-none transition-colors"
+                />
+              </div>
+            );
 
-          {/* Separate Field: Search by Item Code / Short Name */}
-          <div className="relative w-full sm:w-56">
-            <Tag className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by item code..."
-              value={codeSearchTerm}
-              onChange={(e) => setCodeSearchTerm(e.target.value.toUpperCase())}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:bg-white focus:border-amber-400 outline-none transition-colors"
-            />
-          </div>
+            const codeField = (
+              <div key="code-search" className="relative w-full sm:w-56">
+                <Tag className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  ref={codeSearchInputRef}
+                  type="text"
+                  placeholder="Search by item code..."
+                  value={codeSearchTerm}
+                  onChange={(e) => setCodeSearchTerm(e.target.value.toUpperCase())}
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono uppercase focus:bg-white focus:border-amber-400 outline-none transition-colors"
+                />
+              </div>
+            );
+
+            return isShortCodeFirst ? (
+              <>
+                {codeField}
+                {nameField}
+              </>
+            ) : (
+              <>
+                {nameField}
+                {codeField}
+              </>
+            );
+          })()}
 
           {/* Status Filter (All, Active, Inactive) */}
           <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 text-xs font-semibold">

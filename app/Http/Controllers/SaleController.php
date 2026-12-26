@@ -199,6 +199,11 @@ class SaleController extends Controller
                 }
             }
 
+            if ($customer) {
+                $customer->current_balance = round((float) $customer->current_balance + $totalAmount, 2);
+                $customer->save();
+            }
+
             $freshSale = $sale->load(['customer', 'branch', 'items', 'tenant']);
 
             return response()->json([
@@ -271,6 +276,9 @@ class SaleController extends Controller
             $manualDiscount = (float) ($validated['discount_amount'] ?? 0);
             $totalAmount = round(max(0, $subtotal - $manualDiscount), 2);
 
+            $oldCustomerId = $sale->customer_id;
+            $oldTotalAmount = (float) $sale->total_amount;
+
             // 4. Update Sale record
             $sale->update([
                 'branch_id' => $newBranchId,
@@ -282,6 +290,21 @@ class SaleController extends Controller
                 'paid_amount' => $validated['paid_amount'] ?? $totalAmount,
                 'notes' => $validated['notes'] ?? null,
             ]);
+
+            if ($oldCustomerId) {
+                $oldCustomer = Customer::where('tenant_id', $tenant->id)->find($oldCustomerId);
+                if ($oldCustomer) {
+                    $oldCustomer->current_balance = round((float) $oldCustomer->current_balance - $oldTotalAmount, 2);
+                    $oldCustomer->save();
+                }
+            }
+            if (! empty($validated['customer_id'])) {
+                $newCustomer = Customer::where('tenant_id', $tenant->id)->find($validated['customer_id']);
+                if ($newCustomer) {
+                    $newCustomer->current_balance = round((float) $newCustomer->current_balance + $totalAmount, 2);
+                    $newCustomer->save();
+                }
+            }
 
             // 5. Create new SaleItems and deduct new inventory
             foreach ($validated['items'] as $it) {
